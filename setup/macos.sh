@@ -345,6 +345,7 @@ CASKS=(
   mullvad-browser
   opera
   orion
+  search-browser
   sigmaos
   ungoogled-chromium
   vivaldi
