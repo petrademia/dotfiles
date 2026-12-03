@@ -715,9 +715,39 @@ function Install-EjectLens {
     }
 }
 
+# Major version of a java.exe ("1.8.0_514" is 8, "21.0.1" is 21), or 0 when it cannot be read.
+function Get-JavaMajor {
+    param([string]$JavaExe)
+    $first = (& $JavaExe -version 2>&1 | Select-Object -First 1) | Out-String
+    if ($first -match 'version "(?:1\.)?(\d+)') { return [int]$Matches[1] }
+    return 0
+}
+
+# Structurizr runs on Java 17 or newer, but the `java` on PATH is whichever JDK Scoop touched last, so look for
+# a suitable one instead: JAVA_HOME, PATH, then the Scoop JDKs (newest LTS first). Returns an absolute path.
+function Find-JavaForStructurizr {
+    $candidates = @()
+    if ($env:JAVA_HOME) { $candidates += Join-Path $env:JAVA_HOME "bin\java.exe" }
+    $onPath = Get-Command java -ErrorAction SilentlyContinue
+    if ($onPath) { $candidates += $onPath.Source }
+    $scoopApps = Join-Path $(if ($env:SCOOP) { $env:SCOOP } else { Join-Path $env:USERPROFILE "scoop" }) "apps"
+    foreach ($jdk in "temurin25-jdk", "temurin21-jdk", "temurin17-jdk") { $candidates += Join-Path $scoopApps "$jdk\current\bin\java.exe" }
+    $candidates += @(Get-ChildItem -Path (Join-Path $scoopApps "*-jdk\current\bin\java.exe") -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    foreach ($candidate in $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique) {
+        if ((Get-JavaMajor $candidate) -ge 17) { return $candidate }
+    }
+    return $null
+}
+
+function Get-StructurizrLauncher {
+    param([string]$JavaExe)
+    return "@echo off`r`n`"$JavaExe`" -jar `"%~dp0structurizr.war`" %*`r`n"
+}
+
 function Install-Structurizr {
-    if (!(Get-Command java -ErrorAction SilentlyContinue)) {
-        Write-Host "[!] Java is required to run Structurizr." -ForegroundColor Yellow
+    $java = Find-JavaForStructurizr
+    if (-not $java) {
+        Write-Host "[!] Structurizr needs Java 17 or newer and none was found. Run: jv temurin25-jdk" -ForegroundColor Yellow
         Add-SetupResult Failed "Structurizr"
         return
     }
@@ -726,7 +756,7 @@ function Install-Structurizr {
     $war = Join-Path $root "structurizr.war"
     $current = $null
     if (Test-Path $war) {
-        $output = & java -jar $war version 2>$null | Out-String
+        $output = & $java -jar $war version 2>$null | Out-String
         if ($output -match 'structurizr:\s*(\S+)') { $current = $Matches[1] }
     }
 
@@ -742,11 +772,7 @@ function Install-Structurizr {
     }
 
     if ($current -eq $version) {
-        $launcher = @'
-@echo off
-java -jar "%~dp0structurizr.war" %*
-'@
-        Set-Content -Path (Join-Path $root "structurizr.cmd") -Encoding ASCII -Value $launcher
+        Set-Content -Path (Join-Path $root "structurizr.cmd") -Encoding ASCII -Value (Get-StructurizrLauncher $java)
         Write-Host "[-] Structurizr $current is current." -ForegroundColor Gray
         Add-SetupResult Skipped "Structurizr"
         Add-UserPath $root
@@ -761,20 +787,17 @@ java -jar "%~dp0structurizr.war" %*
         Add-SetupResult Failed "Structurizr"
         return
     }
-    $verify = & java -jar $tempWar version 2>$null | Out-String
+    $verify = & $java -jar $tempWar version 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0 -or $verify -notmatch "structurizr:\s+$([regex]::Escape($version))") {
         Remove-Item $tempWar -ErrorAction SilentlyContinue
-        Write-Host "[!] Structurizr download did not pass version verification." -ForegroundColor Yellow
+        Write-Host "[!] Structurizr download did not pass version verification (java: $java)." -ForegroundColor Yellow
+        $verify.Trim() -split "`r?`n" | Select-Object -First 2 | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
         Add-SetupResult Failed "Structurizr"
         return
     }
 
     Move-Item -Path $tempWar -Destination $war -Force
-    $launcher = @'
-@echo off
-java -jar "%~dp0structurizr.war" %*
-'@
-    Set-Content -Path (Join-Path $root "structurizr.cmd") -Encoding ASCII -Value $launcher
+    Set-Content -Path (Join-Path $root "structurizr.cmd") -Encoding ASCII -Value (Get-StructurizrLauncher $java)
     Add-UserPath $root
     if ($current) { Add-SetupResult Updated "Structurizr" }
     else { Add-SetupResult Installed "Structurizr" }
@@ -3071,7 +3094,6 @@ Write-Host "  - C920: disable HD Pro Webcam C920 under Sound, video and game con
 Write-Host "  - Antigravity / Goose / Cursor / Claude: sign in in each desktop app"
 Write-Host "  - Ollama: pull a model (e.g. ollama pull llama3.2)"
 Write-Host "  - Kubernetes: kind create cluster / k3d cluster create when Podman is running"
-Write-Host "  - Java: jv temurin21-jdk"
 Stop-DotfilesUserPhaseLogging
 if ((Test-DotfilesRunUserPhase) -and (Test-Path $script:UserPhaseLogFile)) {
     Write-Host ""

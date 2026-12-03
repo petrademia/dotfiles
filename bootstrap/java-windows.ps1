@@ -45,13 +45,24 @@ $packages = @(
     'temurin25-jdk', 'corretto25-jdk', 'zulu25-jdk', 'liberica25-jdk', 'microsoft-jdk'
 )
 
+# A fresh machine has no JAVA_HOME. Make the newest LTS the default there, but never replace a JDK that is already selected.
+function Set-DefaultJdkIfUnset {
+    $selected = [Environment]::GetEnvironmentVariable('JAVA_HOME', 'User')
+    if ($selected -and (Test-Path -LiteralPath (Join-Path $selected 'bin\java.exe'))) { return }
+    if (Test-ScoopApp 'temurin25-jdk') {
+        scoop reset temurin25-jdk 6>$null | Out-Null
+        Write-Host "==> default JDK: temurin25-jdk" -ForegroundColor DarkGray
+    }
+}
+
 # Azul (Zulu) CDN rejects aria2 range requests and leaves a truncated zip that fails the hash check.
 $outdated = @(scoop status 6>$null | ForEach-Object { $_.Name })
 $pending = @($packages | Where-Object { -not (Test-ScoopApp $_) -or $_ -in $outdated })
 if ($pending.Count -eq 0) {
+    Set-DefaultJdkIfUnset
     Write-Host ""
     Write-Host "Done. installed=0 updated=0 skipped=$($packages.Count) failed=0" -ForegroundColor Green
-    Write-Host "Switch JDKs:  jv <name>   (e.g. jv temurin21-jdk)"
+    Write-Host "Switch JDKs:  jv <name>   (e.g. jv temurin25-jdk)"
     return
 }
 
@@ -115,7 +126,8 @@ if ($activeJdk -and (Test-ScoopApp $activeJdk) -and ($ok + $upd) -gt 0) {
     scoop reset $activeJdk 6>$null | Out-Null
     Write-Host "==> active JDK kept: $activeJdk" -ForegroundColor DarkGray
 }
+Set-DefaultJdkIfUnset
 
 Write-Host ""
 Write-Host "Done. installed=$ok updated=$upd skipped=$skip failed=$fail" -ForegroundColor Green
-Write-Host "Switch JDKs:  jv <name>   (e.g. jv temurin21-jdk)"
+Write-Host "Switch JDKs:  jv <name>   (e.g. jv temurin25-jdk)"

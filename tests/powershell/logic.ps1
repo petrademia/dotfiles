@@ -58,6 +58,18 @@ Check "silence after the download finished (install phase) is not killed on idle
 $r = Invoke-NativeWithTimeout $pwshExe (EncodedArgs 'Start-Sleep -Seconds 60') 3 '' -IdleSec 2 | Select-Object -Last 1
 Check "idle detection does not apply before any download starts (total limit still does)" ($r.TimedOut -and $r.Reason -eq 'total')
 
+# ---- 2a. Get-JavaMajor (Java 8 reports itself as 1.8, which must read as 8)
+if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
+    $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-JavaMajor' }, $true)
+    Invoke-Expression $fn.Extent.Text
+    "Get-JavaMajor"
+    foreach ($case in @(@('1.8.0_514', 8), @('11.0.33', 11), @('25.0.5', 25))) {
+        $stub = Join-Path $Work "java-$($case[0]).cmd"
+        "@echo off`r`necho openjdk version `"$($case[0])`" 1>&2`r`n" | Set-Content -Path $stub -NoNewline
+        Check "java $($case[0]) reads as major $($case[1])" ((Get-JavaMajor $stub) -eq $case[1])
+    }
+}
+
 # ---- 2b. Stop-ProcessesUsingFile (stops only the program named by the locked file)
 if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
     $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Stop-ProcessesUsingFile' }, $true)
