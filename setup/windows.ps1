@@ -518,8 +518,11 @@ $script:WingetNotInstalledCode = -1978335212
 
 # Runs a native command with its output echoed live and captured, and kills it (and its children)
 # after $TimeoutSec. A hung download (Delivery Optimization on Opera GX) otherwise blocks setup forever.
+# With -IdleSec it also kills the command when it prints nothing for that long while a download is in
+# progress: the last "Downloading " has no "Successfully verified installer hash" after it yet. The silent
+# install phase afterwards is only bound by $TimeoutSec. Reason is "idle" or "total" when TimedOut.
 function Invoke-NativeWithTimeout {
-    param([string]$File, [string[]]$ArgumentList, [int]$TimeoutSec, [string]$HideLinePattern)
+    param([string]$File, [string[]]$ArgumentList, [int]$TimeoutSec, [string]$HideLinePattern, [int]$IdleSec = 0)
     $outFile = [IO.Path]::GetTempFileName()
     $errFile = [IO.Path]::GetTempFileName()
     $readers = @()
@@ -544,20 +547,29 @@ function Invoke-NativeWithTimeout {
             }
         }
         $sw = [Diagnostics.Stopwatch]::StartNew()
+        $idle = [Diagnostics.Stopwatch]::StartNew()
+        $reason = $null
         while (-not $p.HasExited) {
-            if ($sw.Elapsed.TotalSeconds -ge $TimeoutSec) {
+            if ($sw.Elapsed.TotalSeconds -ge $TimeoutSec) { $reason = "total" }
+            elseif ($IdleSec -gt 0 -and $idle.Elapsed.TotalSeconds -ge $IdleSec) {
+                $so_far = $text.ToString()
+                if ($so_far.LastIndexOf("Downloading ") -gt $so_far.LastIndexOf("Successfully verified installer hash")) { $reason = "idle" }
+            }
+            if ($reason) {
                 $timedOut = $true
                 if (Get-Command taskkill -ErrorAction SilentlyContinue) { & taskkill /PID $p.Id /T /F 2>&1 | Out-Null }
                 else { $p.Kill() }
                 break
             }
             Start-Sleep -Milliseconds 500
+            $before = $text.Length
             & $flush
+            if ($text.Length -ne $before) { $idle.Restart() }
         }
         [void]$p.WaitForExit(5000)
         & $flush
         $code = if ($timedOut -or -not $p.HasExited) { -1 } else { $p.ExitCode }
-        return [pscustomobject]@{ Text = $text.ToString(); Code = $code; TimedOut = $timedOut }
+        return [pscustomobject]@{ Text = $text.ToString(); Code = $code; TimedOut = $timedOut; Reason = $reason }
     } finally {
         foreach ($r in $readers) { $r.Dispose() }
         Remove-Item $outFile, $errFile -ErrorAction SilentlyContinue
@@ -582,17 +594,19 @@ function Use-WingetWininetDownloader {
 }
 
 $script:WingetInstallTimeoutSec = 900
+$script:WingetDownloadIdleSec = 120
 
 # Verb is "upgrade" or "install". The "current" and "not installed" lines are hidden: the caller prints its own status.
 function Invoke-WingetWithRetry {
     param([ValidateSet("install", "upgrade")][string]$Verb, [string]$Id)
     $wingetArgs = @($Verb, "-e", "--id", $Id, "--accept-package-agreements", "--accept-source-agreements", "--silent", "--source", "winget")
     $hide = "No available upgrade found|No newer package versions are available|No installed package found|version number cannot be determined"
-    $result = Invoke-NativeWithTimeout "winget" $wingetArgs $script:WingetInstallTimeoutSec $hide
+    $result = Invoke-NativeWithTimeout "winget" $wingetArgs $script:WingetInstallTimeoutSec $hide -IdleSec $script:WingetDownloadIdleSec
     if (-not $result.TimedOut) { return $result }
     Write-Host ""
-    Write-Host "[!] $Id $Verb stalled for $([int]($script:WingetInstallTimeoutSec / 60)) min. Retrying once with the WinINet downloader..." -ForegroundColor Yellow
-    return Use-WingetWininetDownloader { Invoke-NativeWithTimeout "winget" $wingetArgs $script:WingetInstallTimeoutSec $hide }
+    $why = if ($result.Reason -eq "idle") { "made no download progress for $($script:WingetDownloadIdleSec) s" } else { "did not finish in $([int]($script:WingetInstallTimeoutSec / 60)) min" }
+    Write-Host "[!] $Id $Verb $why. Retrying once with the WinINet downloader..." -ForegroundColor Yellow
+    return Use-WingetWininetDownloader { Invoke-NativeWithTimeout "winget" $wingetArgs $script:WingetInstallTimeoutSec $hide -IdleSec $script:WingetDownloadIdleSec }
 }
 
 # Some installers (Discord's Squirrel setup while Discord runs) exit 0 without replacing anything, so a

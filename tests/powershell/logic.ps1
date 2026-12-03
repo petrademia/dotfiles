@@ -50,6 +50,13 @@ $o = @(Invoke-NativeWithTimeout $pwshExe (EncodedArgs 'Write-Output keep; Write-
 $shown = ($o | Where-Object { $_ -is [Management.Automation.InformationRecord] } | ForEach-Object { "$_" }) -join ''
 $r = $o | Where-Object { $_ -isnot [Management.Automation.InformationRecord] } | Select-Object -Last 1
 Check "a hidden line is not echoed but stays in the captured text" (($shown -match 'keep') -and ($shown -notmatch 'No available') -and ($r.Text -match 'No available upgrade found'))
+$sw = [Diagnostics.Stopwatch]::StartNew()
+$r = Invoke-NativeWithTimeout $pwshExe (EncodedArgs 'Write-Output "Downloading https://example.test/x.exe"; Start-Sleep -Seconds 60') 60 '' -IdleSec 2 | Select-Object -Last 1
+Check "a download that goes silent is killed on idle, not at the total limit" ($r.TimedOut -and $r.Reason -eq 'idle' -and $sw.Elapsed.TotalSeconds -lt 30)
+$r = Invoke-NativeWithTimeout $pwshExe (EncodedArgs 'Write-Output "Downloading https://example.test/x.exe"; Write-Output "Successfully verified installer hash"; Start-Sleep -Seconds 5') 60 '' -IdleSec 2 | Select-Object -Last 1
+Check "silence after the download finished (install phase) is not killed on idle" ((-not $r.TimedOut) -and $r.Code -eq 0)
+$r = Invoke-NativeWithTimeout $pwshExe (EncodedArgs 'Start-Sleep -Seconds 60') 3 '' -IdleSec 2 | Select-Object -Last 1
+Check "idle detection does not apply before any download starts (total limit still does)" ($r.TimedOut -and $r.Reason -eq 'total')
 
 # ---- 2b. Stop-ProcessesUsingFile (stops only the program named by the locked file)
 if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
