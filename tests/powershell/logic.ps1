@@ -70,6 +70,30 @@ if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
     }
 }
 
+# ---- 2a2. Update-GoogleCloudSdk (Updated when the version changes, Skipped when it does not, Failed on a nonzero exit)
+if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
+    $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Update-GoogleCloudSdk' }, $true)
+    Invoke-Expression $fn.Extent.Text
+    "Update-GoogleCloudSdk"
+    $script:gres = @()
+    function Add-SetupResult { param($Status, $Item) $script:gres += "$Status $Item" }
+    $gbin = Join-Path $Work 'gbin'; New-Item -ItemType Directory -Force -Path $gbin | Out-Null
+    $state = Join-Path $Work 'gcloud-version'
+    @'
+@echo off
+if "%1"=="--version" ( type "%GCLOUD_STATE%" & exit /b 0 )
+if "%GCLOUD_FAIL%"=="1" ( echo ERROR: no permission 1>&2 & exit /b 1 )
+if "%GCLOUD_BUMP%"=="1" ( echo Google Cloud SDK 2.0.0> "%GCLOUD_STATE%" )
+exit /b 0
+'@ -replace "`r?`n", "`r`n" | Set-Content -Path (Join-Path $gbin 'gcloud.cmd')
+    $env:PATH = "$gbin;$env:PATH"; $env:GCLOUD_STATE = $state
+    function RunG($bump, $fail) { "Google Cloud SDK 1.0.0" | Set-Content $state; $env:GCLOUD_BUMP = $bump; $env:GCLOUD_FAIL = $fail; $script:gres = @(); Update-GoogleCloudSdk *> $null; ($script:gres -join ',') }
+    Check "gcloud version changes -> Updated" ((RunG '1' '0') -eq 'Updated Google Cloud SDK')
+    Check "gcloud version same    -> Skipped" ((RunG '0' '0') -eq 'Skipped Google Cloud SDK')
+    Check "gcloud update fails    -> Failed"  ((RunG '0' '1') -eq 'Failed Google Cloud SDK')
+    $env:GCLOUD_BUMP = $null; $env:GCLOUD_FAIL = $null
+}
+
 # ---- 2b. Stop-ProcessesUsingFile (stops only the program named by the locked file)
 if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
     $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Stop-ProcessesUsingFile' }, $true)

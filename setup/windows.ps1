@@ -3013,6 +3013,29 @@ function Remove-DesktopShortcuts {
     if ($removed -gt 0) { Write-Host "[-] Removed $removed desktop shortcut(s) added by installers." -ForegroundColor Gray }
 }
 
+# Winget cannot read the Cloud SDK's installed version, so it never upgrades it. The SDK updates itself with
+# `gcloud components update`, which needs write access to its install folder (Program Files), hence the admin phase.
+function Update-GoogleCloudSdk {
+    if (-not (Get-Command gcloud -ErrorAction SilentlyContinue)) {
+        Write-Host "[-] Google Cloud SDK not installed. Skipping..." -ForegroundColor Gray
+        return
+    }
+    $ErrorActionPreference = "Continue"  # gcloud writes progress to stderr, which Stop would turn into a throw
+    $before = (& gcloud --version 2>&1 | Select-Object -First 1) | Out-String
+    Write-Host "[+] Updating Google Cloud SDK components..." -ForegroundColor Cyan
+    $out = & gcloud components update --quiet 2>&1 | ForEach-Object { "$_" }
+    $code = $LASTEXITCODE
+    $out | Select-Object -Last 3 | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
+    if ($code -ne 0) {
+        Write-Host "[!] gcloud components update failed (close running gcloud processes and re-run -AdminPhase)." -ForegroundColor Yellow
+        Add-SetupResult Failed "Google Cloud SDK"
+        return
+    }
+    $after = (& gcloud --version 2>&1 | Select-Object -First 1) | Out-String
+    if ($after.Trim() -ne $before.Trim()) { Add-SetupResult Updated "Google Cloud SDK" }
+    else { Add-SetupResult Skipped "Google Cloud SDK" }
+}
+
 function Invoke-DotfilesAdminPhase {
     Write-Host "==> Dotfiles admin phase (elevated)" -ForegroundColor Cyan
     Set-WindowsHostAdminDefaults
@@ -3021,6 +3044,7 @@ function Invoke-DotfilesAdminPhase {
     $adminWinget = Get-DotfilesWingetAdminApps
     Write-Host "[+] Installing Winget apps in admin phase ($($adminWinget.Count) packages, denylist $($script:WingetDenylist.Count))..." -ForegroundColor Cyan
     Install-WingetApps -Apps $adminWinget -AdminOnly
+    Update-GoogleCloudSdk
     Install-VsBuildTools
     Uninstall-GeForceExperience
     Install-NvidiaApp
