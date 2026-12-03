@@ -1421,6 +1421,21 @@ function Get-WingetState {
     return @{ Installed = (ConvertTo-WingetTokenSet $installed); Outdated = (ConvertTo-WingetTokenSet $outdated) }
 }
 
+# Stops running copies of the program a failed upgrade could not replace ("remove: Access is denied" names the
+# file). Matches by that file's name only, so nothing else is touched. Returns one entry per stopped process;
+# Path is empty when Windows would not reveal it.
+function Stop-ProcessesUsingFile {
+    param([string]$File)
+    $name = [IO.Path]::GetFileNameWithoutExtension($File)
+    $stopped = @()
+    foreach ($proc in @(Get-Process -Name ([WildcardPattern]::Escape($name)) -ErrorAction SilentlyContinue)) {
+        $path = $proc.Path
+        try { $proc | Stop-Process -Force -ErrorAction Stop; $stopped += [pscustomobject]@{ Path = $path } } catch {}
+    }
+    if ($stopped.Count -gt 0) { Start-Sleep -Seconds 2 }
+    return $stopped
+}
+
 function Install-WingetApps {
     param(
         [string[]]$Apps,
@@ -1458,6 +1473,17 @@ function Install-WingetApps {
             Write-Host "[+] Installing $app..." -ForegroundColor Cyan
             $verb = "install"
             $wingetResult = Invoke-WingetWithRetry $verb $app
+        }
+        # A running copy locks the file the upgrade replaces. Stop only that program, retry once, then start it again.
+        if ($verb -eq "upgrade" -and $wingetResult.Code -ne 0 -and $wingetResult.Text -match 'remove: Access is denied\.: "(?<file>[^"]+)"') {
+            $stopped = @(Stop-ProcessesUsingFile $Matches['file'])
+            if ($stopped.Count -gt 0) {
+                Write-Host "[!] $app is running and locks its files. Stopped it; retrying the upgrade once..." -ForegroundColor Yellow
+                $wingetResult = Invoke-WingetWithRetry $verb $app
+                if ($wingetResult.Code -eq 0) {
+                    foreach ($relaunch in @($stopped | Where-Object { $_.Path -and (Test-Path -LiteralPath $_.Path) })) { Start-Process $relaunch.Path }
+                }
+            }
         }
         $wingetText = $wingetResult.Text
         $wingetCode = $wingetResult.Code

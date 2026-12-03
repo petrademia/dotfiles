@@ -51,6 +51,23 @@ $shown = ($o | Where-Object { $_ -is [Management.Automation.InformationRecord] }
 $r = $o | Where-Object { $_ -isnot [Management.Automation.InformationRecord] } | Select-Object -Last 1
 Check "a hidden line is not echoed but stays in the captured text" (($shown -match 'keep') -and ($shown -notmatch 'No available') -and ($r.Text -match 'No available upgrade found'))
 
+# ---- 2b. Stop-ProcessesUsingFile (stops only the program named by the locked file)
+if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
+    $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Stop-ProcessesUsingFile' }, $true)
+    Invoke-Expression $fn.Extent.Text
+    "Stop-ProcessesUsingFile"
+    $lockExe = Join-Path $Work 'dotfiles-lock-test.exe'
+    Copy-Item (Join-Path $env:SystemRoot 'System32\ping.exe') $lockExe
+    $target = Start-Process $lockExe -ArgumentList '-n', '60', '127.0.0.1' -PassThru -WindowStyle Hidden
+    $bystander = Start-Process (Join-Path $env:SystemRoot 'System32\ping.exe') -ArgumentList '-n', '60', '127.0.0.1' -PassThru -WindowStyle Hidden
+    Start-Sleep -Milliseconds 500
+    $stoppedList = @(Stop-ProcessesUsingFile $lockExe)
+    Check "the program named by the locked file is stopped" ($stoppedList.Count -eq 1 -and $target.HasExited)
+    Check "a different program is left running" (-not $bystander.HasExited)
+    Check "nothing is stopped when the program is not running" (@(Stop-ProcessesUsingFile $lockExe).Count -eq 0)
+    $bystander | Stop-Process -Force -ErrorAction SilentlyContinue
+}
+
 # ---- 3. the graphify block
 $if = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and $n.Clauses[0].Item1.Extent.Text -match 'Get-Command uv' -and $n.Extent.Text -match 'graphifyBefore' }, $true) | Select-Object -First 1
 $block = $if.Extent.Text
