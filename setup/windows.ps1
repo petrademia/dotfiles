@@ -3025,6 +3025,20 @@ function Update-GoogleCloudSdk {
     Write-Host "[+] Updating Google Cloud SDK components..." -ForegroundColor Cyan
     $out = & gcloud components update --quiet 2>&1 | ForEach-Object { "$_" }
     $code = $LASTEXITCODE
+    # An install that ships its own Python refuses a non-interactive update until CLOUDSDK_PYTHON points at a copy of it.
+    if ($code -ne 0 -and ($out -join "`n") -match "Cannot use bundled Python") {
+        $python = @(& gcloud components copy-bundled-python 2>$null | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) | Select-Object -Last 1
+        if ($python -and (Test-Path -LiteralPath $python)) {
+            $previousPython = $env:CLOUDSDK_PYTHON
+            try {
+                $env:CLOUDSDK_PYTHON = $python
+                $out = & gcloud components update --quiet 2>&1 | ForEach-Object { "$_" }
+                $code = $LASTEXITCODE
+            } finally {
+                $env:CLOUDSDK_PYTHON = $previousPython
+            }
+        }
+    }
     $out | Select-Object -Last 3 | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
     if ($code -ne 0) {
         Write-Host "[!] gcloud components update failed (close running gcloud processes and re-run -AdminPhase)." -ForegroundColor Yellow
