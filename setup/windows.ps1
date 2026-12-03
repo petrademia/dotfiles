@@ -62,7 +62,6 @@ $script:WingetApps = @(
     "ONLYOFFICE.DesktopEditors",
     "Valve.Steam",
     "ElectronicArts.EADesktop",
-    "RiotGames.Valorant.AP",
     "SoftDeluxe.FreeDownloadManager",
     "seerge.g-helper",
     "AgileBits.1Password", "Surfshark.Surfshark", "OpenVPNTechnologies.OpenVPNConnect",
