@@ -15,11 +15,11 @@ out=$("${clean[@]}" zsh -c ':' 2>&1)
 [ -z "$out" ] || fail ".zshenv printed output: $out"
 
 # the system directories must still be there
-"${clean[@]}" zsh -c 'print -r -- $PATH' | tr ':' '\n' | grep -qx /usr/bin || fail "PATH lost /usr/bin"
+grep -qx /usr/bin < <("${clean[@]}" zsh -c 'print -r -- $PATH' | tr ':' '\n') || fail "PATH lost /usr/bin"
 
 if [ -d "$rustup_bin" ]; then
   for mode in -c -lc; do
-    "${clean[@]}" zsh "$mode" 'print -r -- $PATH' | tr ':' '\n' | grep -qxF "$rustup_bin" \
+    grep -qxF "$rustup_bin" < <("${clean[@]}" zsh "$mode" 'print -r -- $PATH' | tr ':' '\n') \
       || fail "zsh $mode does not have $rustup_bin on PATH"
   done
   count=$(env -i "HOME=$HOME" "ZDOTDIR=$repo/shell" "PATH=$rustup_bin:/usr/bin:$rustup_bin:/bin" \

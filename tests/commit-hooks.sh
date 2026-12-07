@@ -44,6 +44,6 @@ feat: pair work
 
 Co-authored-by: Sam Person <sam@example.com>
 MSG
-git log -1 --format=%B | grep -q 'Sam Person' || fail "a human Co-authored-by trailer was stripped"
+grep -q 'Sam Person' < <(git log -1 --format=%B) || fail "a human Co-authored-by trailer was stripped"
 
 printf 'Commit hook checks passed.\n'

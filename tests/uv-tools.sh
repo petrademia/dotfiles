@@ -38,6 +38,6 @@ PATH="$work/bin:$PATH" zsh "$work/step.zsh" > "$work/out" 2>&1 || { cat "$work/o
 for tool in graphifyy mlx-lm mlx-optiq; do
   grep -q "install tool install --upgrade $tool " "$STUB_LOG" || grep -q "install .*$tool" "$STUB_LOG" || fail "$tool was not installed"
 done
-grep -E 'mlx-(lm|optiq)' "$STUB_LOG" | grep -vq -- '--python 3.12' && fail "an MLX tool is not pinned to Python 3.12"
-grep -E 'graphifyy' "$STUB_LOG" | grep -q -- '--python 3$' || fail "graphifyy lost its --python 3"
+grep -vq -- '--python 3.12' < <(grep -E 'mlx-(lm|optiq)' "$STUB_LOG") && fail "an MLX tool is not pinned to Python 3.12"
+grep -q -- '--python 3$' < <(grep -E 'graphifyy' "$STUB_LOG") || fail "graphifyy lost its --python 3"
 echo 'uv tools checks passed.'

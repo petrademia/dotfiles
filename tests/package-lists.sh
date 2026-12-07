@@ -25,7 +25,7 @@ for list in FORMULAS CASKS; do
     case "$item" in
       */*/*)
         tap=${item%/*}
-        printf '%s\n' "$taps" | grep -qxF "$tap" || fail "$item has no 'brew tap $tap' line"
+        grep -qxF "$tap" <<< "$taps" || fail "$item has no 'brew tap $tap' line"
         ;;
     esac
   done <<< "$items"

@@ -35,7 +35,7 @@ mkdir -p "$work/empty"
 PATH_FOR_NVIM="$work/empty"
 out=$(nv -c "$enabled" -c 'qa!' </dev/null)
 [ "$(printf '%s' "$out" | tail -1 | tr -d '\r')" = "false false false" ] || fail "with no servers expected all disabled, got: $out"
-printf '%s' "$out" | grep -qi 'error' && fail "startup printed an error with no servers installed: $out"
+grep -qi 'error' <<< "$out" && fail "startup printed an error with no servers installed: $out"
 
 PATH_FOR_NVIM="$work/bin:/usr/bin:/bin"
 for f in a/A.java b/B.java; do

@@ -48,7 +48,7 @@ if ! check=$("$hermes_cmd" update --check --channel "$channel"); then
   echo "Warning: Hermes Agent update check failed" >&2
   exit 1
 fi
-if printf '%s\n' "$check" | grep -Eq '^✓ (Already up to date\.|Up to date with the latest release \()'; then
+if grep -Eq '^✓ (Already up to date\.|Up to date with the latest release \()' <<< "$check"; then
   echo "[-] Hermes Agent is current. Skipping..."
   exit 0
 fi

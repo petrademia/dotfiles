@@ -404,7 +404,7 @@ else
     STRUCTURIZR_TMP="$STRUCTURIZR_HOME/structurizr.war.tmp"
     mkdir -p "$STRUCTURIZR_HOME" "$HOME/.local/bin"
     if curl -fsSL "https://download.structurizr.com/structurizr-${STRUCTURIZR_VERSION}.war" -o "$STRUCTURIZR_TMP" \
-        && java -jar "$STRUCTURIZR_TMP" version 2>/dev/null | grep -Fq "structurizr: $STRUCTURIZR_VERSION"; then
+        && grep -Fq "structurizr: $STRUCTURIZR_VERSION" < <(java -jar "$STRUCTURIZR_TMP" version 2>/dev/null); then
         mv "$STRUCTURIZR_TMP" "$STRUCTURIZR_WAR"
         write_structurizr_launcher
         if [ -n "$STRUCTURIZR_CURRENT" ]; then record_result updated
