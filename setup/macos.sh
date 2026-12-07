@@ -709,9 +709,11 @@ else
   fi
 fi
 echo "==> Updating Impeccable skills"
-if ! npx --yes impeccable@latest update --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks; then
+# update needs an existing install, so a fresh machine falls through to install.
+if ! npx --yes impeccable@latest update --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks \
+  && ! npx --yes impeccable@latest install --yes --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks; then
   echo "==> Retrying with the signed Impeccable GitHub release bundle"
-  impeccable_release=$(curl -fsSL https://api.github.com/repos/pbakaus/impeccable/releases?per_page=100 \
+  impeccable_release=$(curl -fsSL "https://api.github.com/repos/pbakaus/impeccable/releases?per_page=100" \
     | jq -r '[.[] | select(.tag_name | startswith("skill-v"))][0].tag_name // empty') || impeccable_release=""
   if [ -n "$impeccable_release" ]; then
     if impeccable_bundle_dir=$(mktemp -d "${TMPDIR:-/tmp}/impeccable-bundle.XXXXXX"); then
@@ -810,11 +812,11 @@ done
 
 echo "==> Installing Claude Code & Codex plugins (caveman, ponytail)"
 # claude_plugin_present <name> [config dir]: the personal profile unless a config dir is given.
+# Only installed_plugins.json counts: a marketplace or cache directory is left behind by an
+# install that failed, and treating it as installed meant the plugin was never retried.
 claude_plugin_present() {
   local root="${2:-$HOME/.claude}"
-  [ -d "$root/plugins/cache/$1" ] \
-    || [ -d "$root/plugins/marketplaces/$1" ] \
-    || [ -d "$root/plugins/installed/$1" ]
+  grep -Fq "\"$1@" "$root/plugins/installed_plugins.json" 2>/dev/null
 }
 codex_plugin_present() {
   [ -d "$HOME/.codex/plugins/cache/$1" ] \

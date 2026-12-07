@@ -653,9 +653,8 @@ fi
 export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o StrictHostKeyChecking=accept-new}"
 
 claude_plugin_present() {
-    [ -d "$HOME/.claude/plugins/cache/$1" ] \
-        || [ -d "$HOME/.claude/plugins/marketplaces/$1" ] \
-        || [ -d "$HOME/.claude/plugins/installed/$1" ]
+    # Only installed_plugins.json counts; a leftover marketplace or cache directory is a failed install.
+    grep -Fq "\"$1@" "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null
 }
 codex_plugin_present() {
     [ -d "$HOME/.codex/plugins/cache/$1" ] \

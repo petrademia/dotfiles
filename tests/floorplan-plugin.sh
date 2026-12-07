@@ -34,7 +34,8 @@ check() { # <shell> <file> <label>
               "codex plugin marketplace add haydenschmitty/floorplan" "codex plugin add floorplan@floorplan"; do
     grep -qxF "$want" "$STUB_LOG" || fail "$3: missing '$want'"
   done
-  mkdir -p "$HOME/.claude/plugins/cache/floorplan" "$HOME/.codex/plugins/cache/floorplan/x"; : > "$STUB_LOG"
+  mkdir -p "$HOME/.claude/plugins" "$HOME/.codex/plugins/cache/floorplan/x"
+  echo '{"plugins":{"floorplan@floorplan":[{}]}}' > "$HOME/.claude/plugins/installed_plugins.json"; : > "$STUB_LOG"
   PATH="$work/bin:$PATH" "$1" "$2" >/dev/null 2>&1 || true
   [ ! -s "$STUB_LOG" ] || fail "$3: reinstalled although Floorplan is present: $(cat "$STUB_LOG")"
 }
@@ -61,7 +62,9 @@ work_check() { # <label> <expected: install|none> [setup]
 }
 work_check "work profile present" install 'mkdir -p "$HOME/.claude-work"'
 work_check "work profile missing" none
-work_check "already installed" none 'mkdir -p "$HOME/.claude-work/plugins/cache/caveman" "$HOME/.claude-work/plugins/cache/ponytail" "$HOME/.claude-work/plugins/cache/floorplan"'
+work_check "already installed" none 'mkdir -p "$HOME/.claude-work/plugins" && echo "{\"plugins\":{\"caveman@caveman\":[{}],\"ponytail@ponytail\":[{}],\"floorplan@floorplan\":[{}]}}" > "$HOME/.claude-work/plugins/installed_plugins.json"'
+# leftover cache and marketplace directories from a failed install must not count as installed
+work_check "leftover dirs only" install 'mkdir -p "$HOME/.claude-work/plugins/cache/caveman/caveman" "$HOME/.claude-work/plugins/cache/ponytail/ponytail" "$HOME/.claude-work/plugins/marketplaces/caveman"'
 
 # Plugins belong to the personal profile: a terminal opened from the work profile exports
 # CLAUDE_CONFIG_DIR=~/.claude-work, which would redirect every `claude plugin` command there.

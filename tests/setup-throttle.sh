@@ -76,7 +76,8 @@ SETUP_FORCE=1 run_macos >/dev/null
 
 # plugins installed in the work profile are updated there too, with that profile's config dir
 rm -rf "$SETUP_STATE_DIR"
-mkdir -p "$HOME/.claude-work/plugins/cache/caveman" "$HOME/.claude-work/plugins/cache/ponytail" "$HOME/.claude-work/plugins/cache/floorplan"
+mkdir -p "$HOME/.claude-work/plugins"
+echo '{"plugins":{"caveman@caveman":[{}],"ponytail@ponytail":[{}],"floorplan@floorplan":[{}]}}' > "$HOME/.claude-work/plugins/installed_plugins.json"
 run_macos >/dev/null
 [ "$(calls '^claude plugin update')" = 6 ] || fail "work-profile plugins were not updated (expected 3 personal + 3 work updates)"
 rm -rf "$HOME/.claude-work"
