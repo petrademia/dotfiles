@@ -12,6 +12,9 @@ CURRENT_COUNT=0
 SKIPPED_COUNT=0
 FAILED_COUNT=0
 TARGET_COUNT=0
+# Name of the target being processed; record_result failed lists it in the closing summary.
+TARGET_LABEL=""
+FAILED_TARGETS=()
 
 record_result() {
   TARGET_COUNT=$((TARGET_COUNT + 1))
@@ -20,8 +23,8 @@ record_result() {
     updated) UPDATED_COUNT=$((UPDATED_COUNT + 1)) ;;
     current) CURRENT_COUNT=$((CURRENT_COUNT + 1)) ;;
     skipped) SKIPPED_COUNT=$((SKIPPED_COUNT + 1)) ;;
-    failed) FAILED_COUNT=$((FAILED_COUNT + 1)) ;;
-    *) FAILED_COUNT=$((FAILED_COUNT + 1)); echo "Warning: unknown setup result: $1" ;;
+    failed) FAILED_COUNT=$((FAILED_COUNT + 1)); FAILED_TARGETS+=("${TARGET_LABEL:-unnamed target}") ;;
+    *) FAILED_COUNT=$((FAILED_COUNT + 1)); FAILED_TARGETS+=("${TARGET_LABEL:-unnamed target}"); echo "Warning: unknown setup result: $1" ;;
   esac
 }
 
@@ -261,6 +264,7 @@ FORMULAS=(
 # Repo-managed brew formulas: install when missing and upgrade when outdated.
 formula_current_before=$CURRENT_COUNT
 for formula in "${FORMULAS[@]}"; do
+  TARGET_LABEL="formula $formula"
   package_state=$(brew_package_state formula "$formula")
   if [ "$package_state" = failed ]; then
     echo "Warning: could not check whether formula is outdated: $formula"
@@ -410,6 +414,7 @@ cask_failure_hint() {
 
 cask_current_before=$CURRENT_COUNT
 for cask in "${CASKS[@]}"; do
+  TARGET_LABEL="cask $cask"
   package_state=$(brew_package_state cask "$cask")
   if [ "$package_state" = failed ]; then
     echo "Warning: could not check whether cask is outdated: $cask"
@@ -461,6 +466,7 @@ MAS_APPS=(
 for app in "${MAS_APPS[@]}"; do
   app_id="${app%% *}"
   app_name="${app#* }"
+  TARGET_LABEL="App Store $app_name"
   if ! command -v mas >/dev/null 2>&1 || [ ! -t 0 ]; then
     echo "Warning: cannot check App Store target in this non-interactive run: $app_name"
     record_result failed
@@ -523,6 +529,7 @@ export JAVA_HOME="/opt/homebrew/opt/openjdk"
 
 if command -v rustup >/dev/null 2>&1; then
   echo "==> Updating Rust stable toolchain"
+  TARGET_LABEL="Rust stable toolchain"
   rust_before=$(rustup run stable rustc --version 2>/dev/null || true)
   if rustup update stable && rustup default stable; then
     rust_after=$(rustup run stable rustc --version 2>/dev/null || true)
@@ -540,6 +547,7 @@ fi
 
 node_before=$(fnm current 2>/dev/null || true)
 echo "==> Checking Node.js LTS"
+TARGET_LABEL="Node.js LTS"
 if command -v fnm >/dev/null 2>&1 \
   && eval "$(fnm env --use-on-cd)" \
   && fnm install --lts --use --log-level error \
@@ -591,6 +599,7 @@ npm_global_state() {
 # Install missing npm global tools and update only when outdated.
 run_npm_global() {
   local package=$1
+  TARGET_LABEL="npm $package"
   local ignore_scripts=${2:-}
   local installed_package=${package%@latest}
   local result=installed
@@ -641,6 +650,7 @@ run_npm_global pnpm@latest
 run_npm_global playwright
 npx playwright install chromium || true
 
+TARGET_LABEL="Claude Code CLI"
 claude_cmd=$(command -v claude 2>/dev/null || true)
 if [ -z "$claude_cmd" ] && [ -x "$HOME/.local/bin/claude" ]; then
   claude_cmd="$HOME/.local/bin/claude"
@@ -672,6 +682,7 @@ else
   fi
 fi
 
+TARGET_LABEL="Oh My Pi"
 if command -v omp >/dev/null 2>&1; then
   omp_before=$(cli_version "$(command -v omp)")
   if omp update; then
@@ -734,6 +745,7 @@ uv_tool_python() {
 
 if uv_before=$(uv tool list --show-version-specifiers); then
   for tool in graphifyy mlx-lm mlx-optiq; do
+    TARGET_LABEL="uv tool $tool"
     before=$(uv_tool_version "$uv_before" "$tool")
     if ! uv tool install --upgrade "$tool" --python "$(uv_tool_python "$tool")"; then
       record_result failed
@@ -763,6 +775,7 @@ if uv_before=$(uv tool list --show-version-specifiers); then
 else
   echo "Warning: could not read installed uv tools before updating"
   for tool in graphifyy mlx-lm mlx-optiq; do
+    TARGET_LABEL="uv tool $tool"
     uv tool install --upgrade "$tool" --python "$(uv_tool_python "$tool")" || true
     record_result failed
     echo "Warning: could not classify the uv tool result: $tool"
@@ -779,6 +792,7 @@ GO_TOOLS=(
 go_bin=$(go env GOBIN)
 [ -n "$go_bin" ] || go_bin="$(go env GOPATH)/bin"
 for tool in "${GO_TOOLS[@]}"; do
+  TARGET_LABEL="Go tool ${tool##*/}"
   # go install always rebuilds, so compare the binary to tell installed, updated and current apart.
   # A missing binary makes shasum fail; under pipefail that would abort setup on a fresh machine.
   before=$(shasum "$go_bin/${tool##*/}" 2>/dev/null | awk '{ print $1 }' || true)
@@ -920,6 +934,7 @@ if command -v codex >/dev/null 2>&1; then
 fi
 
 echo "==> Hermes Agent"
+TARGET_LABEL="Hermes Agent"
 if command -v hermes >/dev/null 2>&1; then
   if hermes_age=$("$throttle" due hermes); then
     hermes_rc=0
@@ -1022,6 +1037,11 @@ echo "  Updated:   $UPDATED_COUNT"
 echo "  Current:   $CURRENT_COUNT"
 echo "  Skipped:   $SKIPPED_COUNT"
 echo "  Failed:    $FAILED_COUNT"
+if [ "$FAILED_COUNT" -gt 0 ]; then
+  echo
+  echo "Failed targets (the Warning lines above say why):"
+  printf '  - %s\n' "${FAILED_TARGETS[@]}"
+fi
 echo
 echo "Restart your terminal or run:"
 echo "source ~/.zshrc"
