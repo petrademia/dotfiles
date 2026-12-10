@@ -88,6 +88,7 @@ $script:WingetApps = @(
     "StandardNotes.StandardNotes", "Automattic.Simplenote",
     "Joplin.Joplin", "Obsidian.Obsidian",
     "FilesCommunity.Files",
+    "SumatraPDF.SumatraPDF",
     "Bazwise.FolderSizeExplorer",
     "VideoLAN.VLC", "Stremio.Stremio",
     "qBittorrent.qBittorrent", "Transmission.Transmission",
