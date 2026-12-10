@@ -196,6 +196,7 @@ FORMULAS=(
   neovim
   p7zip
   pandoc
+  rclone
   ripgrep
   socat
   tmux
@@ -1015,6 +1016,7 @@ version_line Reasonix reasonix --version
 version_line DSH dsh --version
 version_line Wrangler wrangler --version
 version_line gcloud gcloud --version
+version_line rclone rclone version
 version_line Firebase firebase --version
 version_line Impeccable impeccable --version
 version_line Goose goose --version

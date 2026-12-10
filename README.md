@@ -316,6 +316,8 @@ Setup includes:
 - `gcloud` (Google Cloud CLI: macOS cask `gcloud-cli`, WSL apt `google-cloud-cli`, Windows winget
   `Google.CloudSDK`) and `firebase` (npm `firebase-tools`, all platforms); sign in with
   `gcloud auth login` and `firebase login`
+- `rclone` (cloud storage sync: macOS Homebrew, Windows Scoop, WSL apt). Create a remote with
+  `rclone config`; the config holds OAuth tokens and is not tracked in this repo
 - `pnpm` (installed globally through npm)
 - `structurizr` (C4 architecture-model CLI; installed on macOS, Windows, and WSL)
 
