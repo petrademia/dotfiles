@@ -128,6 +128,24 @@ exit /b 0
     $env:UV_BUMP = $null; $env:UV_FAIL = $null
 }
 
+# ---- 2a4. install-only apps (Discord, Slack): never upgraded when present
+$scriptText = Get-Content -Raw -LiteralPath $Script
+$installOnlyBody = if ($scriptText -match '(?s)\$script:WingetInstallOnly = @\((.*?)\)') { $Matches[1] } else { '' }
+Check "Discord and Slack are on the install-only list" (($installOnlyBody -match 'Discord\.Discord') -and ($installOnlyBody -match 'SlackTechnologies\.Slack'))
+$fn = $ast.Find({ param($x) $x -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -eq 'Install-WingetApps' }, $true)
+Invoke-Expression $fn.Extent.Text
+"Install-WingetApps (install-only)"
+$script:WingetInstallOnly = @('Test.SelfUpdating')
+$script:wingetCalled = $false
+function Test-IsAdmin { $false }
+function Add-SetupResult { param($Status, $Item) $script:gres += "$Status $Item" }
+function Invoke-WingetWithRetry { param($Verb, $Id) $script:wingetCalled = $true; [pscustomobject]@{ Text = ''; Code = 0; TimedOut = $false; Reason = $null } }
+function winget { $global:LASTEXITCODE = 0 }   # `winget list -e --id X` finds the package
+$script:gres = @()
+Install-WingetApps -Apps @('Test.SelfUpdating') *> $null
+Check "an installed install-only app is skipped without any install or upgrade" (($script:gres -join ',') -eq 'Skipped Test.SelfUpdating' -and -not $script:wingetCalled)
+Remove-Item function:winget
+
 # ---- 2b. Stop-ProcessesUsingFile (stops only the program named by the locked file)
 if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
     $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Stop-ProcessesUsingFile' }, $true)

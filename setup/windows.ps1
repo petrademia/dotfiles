@@ -39,6 +39,12 @@ $script:WingetDenylist = @(
     # Known Winget IDs that fail with "cannot be run from an administrator context".
     # Runtime refusals are appended to $env:TEMP\dotfiles-winget-user-phase.txt for the chained user phase.
 )
+# Installed when missing, never upgraded by this script: they update themselves, and their Squirrel installer wipes
+# its folder (failing while the app runs) and can collide with the app's own updater or another Squirrel installer.
+$script:WingetInstallOnly = @(
+    "Discord.Discord",
+    "SlackTechnologies.Slack"
+)
 $script:WingetDeferFile = Join-Path $env:TEMP "dotfiles-winget-user-phase.txt"
 $script:NvidiaAppDeferFile = Join-Path $env:TEMP "dotfiles-nvidia-app-after-reboot.txt"
 $script:GeForceExperienceRemovedThisRun = $false
@@ -1491,6 +1497,18 @@ function Install-WingetApps {
             Write-Host "[-] $app skipped (needs -AdminPhase)." -ForegroundColor Gray
             $script:AdminPhasePending = $true
             continue
+        }
+        if ($app -in $script:WingetInstallOnly) {
+            $alreadyInstalled = [bool]($wingetState -and $wingetState.Installed.Whole.Contains($app))
+            if (-not $alreadyInstalled) {
+                winget list -e --id $app --source winget --accept-source-agreements *> $null
+                $alreadyInstalled = $LASTEXITCODE -eq 0
+            }
+            if ($alreadyInstalled) {
+                Write-Host "[-] $app updates itself. Skipping..." -ForegroundColor Gray
+                Add-SetupResult Skipped $app
+                continue
+            }
         }
         # Exactly listed as installed and not (even possibly) listed as outdated: nothing to do, no per-app probe needed.
         # A truncated token never proves an install, only a possible upgrade, so doubt always falls through to the probe.
