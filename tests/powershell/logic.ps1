@@ -99,6 +99,35 @@ exit /b 0
     $env:GCLOUD_BUMP = $null; $env:GCLOUD_FAIL = $null; $env:GCLOUD_NEEDS_PYTHON = $null
 }
 
+# ---- 2a3. Update-UvTools (one Updated entry per tool whose version changed)
+if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
+    foreach ($n in 'Get-UvToolVersions', 'Update-UvTools') {
+        $fn = $ast.Find({ param($x) $x -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -eq $n }, $true)
+        Invoke-Expression $fn.Extent.Text
+    }
+    "Update-UvTools"
+    $ubin = Join-Path $Work 'ubin'; New-Item -ItemType Directory -Force -Path $ubin | Out-Null
+    $ustate = Join-Path $Work 'uv-tools'
+    @'
+@echo off
+if "%1 %2"=="tool list" ( type "%UV_STATE%" & exit /b 0 )
+if "%UV_FAIL%"=="1" ( echo error: boom 1>&2 & exit /b 2 )
+if "%UV_BUMP%"=="1" ( (echo browser-use v0.13.9& echo - bu& echo zai-cli v0.3.1& echo - zai)> "%UV_STATE%" )
+exit /b 0
+'@ -replace "`r?`n", "`r`n" | Set-Content -Path (Join-Path $ubin 'uv.cmd')
+    $env:PATH = "$ubin;$env:PATH"; $env:UV_STATE = $ustate
+    function RunU($bump, $fail) {
+        "browser-use v0.13.8`r`n- bu`r`nzai-cli v0.3.1`r`n- zai`r`n" | Set-Content $ustate -NoNewline
+        $env:UV_BUMP = $bump; $env:UV_FAIL = $fail; $script:gres = @(); Update-UvTools *> $null; ($script:gres -join ',')
+    }
+    "browser-use v0.13.8`r`n- bu`r`nzai-cli v0.3.1`r`n- zai`r`n" | Set-Content $ustate -NoNewline
+    Check "tool list parses names and versions without the executable lines" ((Get-UvToolVersions)['browser-use'] -eq '0.13.8' -and (Get-UvToolVersions).Count -eq 2)
+    Check "a tool whose version changed -> Updated by name" ((RunU '1' '0') -eq 'Updated browser-use')
+    Check "no version changed          -> Skipped"           ((RunU '0' '0') -eq 'Skipped uv tools')
+    Check "uv upgrade fails            -> Failed"            ((RunU '0' '1') -eq 'Failed uv tools')
+    $env:UV_BUMP = $null; $env:UV_FAIL = $null
+}
+
 # ---- 2b. Stop-ProcessesUsingFile (stops only the program named by the locked file)
 if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
     $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Stop-ProcessesUsingFile' }, $true)

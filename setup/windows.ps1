@@ -56,6 +56,7 @@ $script:WingetApps = @(
     "Microsoft.DotNet.DesktopRuntime.8",
     "Microsoft.DotNet.Runtime.10",
     "Microsoft.WSL",
+    "Microsoft.PowerShell",
     "PatchMyPC.PatchMyPC",
     "CodecGuide.K-LiteCodecPack.Full",
     "TheDocumentFoundation.LibreOffice",
@@ -2557,8 +2558,43 @@ if (!(Test-Path $gooseDesktopExe)) {
     }
 }
 
+# Upgrades every uv tool that is installed (browser-use, git-filter-repo, ...), not only the ones this script names.
+# Each tool whose version changed is reported as Updated; `uv tool upgrade` keeps the Python each tool was installed with.
+function Get-UvToolVersions {
+    $versions = @{}
+    foreach ($line in @(uv tool list 2>$null | ForEach-Object { "$_" })) {
+        # "name vX.Y" lines only; the "- executable" lines under each tool also have two words.
+        if ($line -notmatch '^-' -and $line -match '^(?<name>\S+)\s+v?(?<version>\S+)\s*$') { $versions[$Matches['name']] = $Matches['version'] }
+    }
+    return $versions
+}
+
+function Update-UvTools {
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { return }
+    $before = Get-UvToolVersions
+    if ($before.Count -eq 0) { return }
+    $ErrorActionPreference = "Continue"  # uv writes progress to stderr, which Stop would turn into a throw
+    $out = & uv tool upgrade --all 2>&1 | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) {
+        $out | Select-Object -Last 3 | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
+        Write-Host "[!] uv tool upgrade --all failed." -ForegroundColor Yellow
+        Add-SetupResult Failed "uv tools"
+        return
+    }
+    $after = Get-UvToolVersions
+    $changed = @($after.Keys | Where-Object { $before.ContainsKey($_) -and $before[$_] -ne $after[$_] } | Sort-Object)
+    foreach ($name in $changed) {
+        Write-Host "[+] Updated uv tool ${name}: $($before[$name]) -> $($after[$name])" -ForegroundColor Cyan
+        Add-SetupResult Updated $name
+    }
+    if ($changed.Count -eq 0) {
+        Write-Host "[-] uv tools are current ($($after.Count)). Skipping..." -ForegroundColor Gray
+        Add-SetupResult Skipped "uv tools"
+    }
+}
+
 if (Get-Command uv -ErrorAction SilentlyContinue) {
-    $graphifyBefore = (uv tool list 2>$null | Select-String '^graphifyy ' | Select-Object -First 1).Line
+    $graphifyBefore =(uv tool list 2>$null | Select-String '^graphifyy ' | Select-Object -First 1).Line
     uv tool install --upgrade graphifyy --python 3
     if ($LASTEXITCODE -ne 0) {
         Add-SetupResult Failed "graphifyy"
@@ -2575,6 +2611,7 @@ if (Get-Command uv -ErrorAction SilentlyContinue) {
         }
     }
 }
+Update-UvTools
 
 if (Get-Command go -ErrorAction SilentlyContinue) {
     if (Get-Command crush -ErrorAction SilentlyContinue) {
