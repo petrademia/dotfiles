@@ -131,7 +131,7 @@ exit /b 0
 # ---- 2a4. install-only apps (Discord, Slack): never upgraded when present
 $scriptText = Get-Content -Raw -LiteralPath $Script
 $installOnlyBody = if ($scriptText -match '(?s)\$script:WingetInstallOnly = @\((.*?)\)') { $Matches[1] } else { '' }
-Check "Discord and Slack are on the install-only list" (($installOnlyBody -match 'Discord\.Discord') -and ($installOnlyBody -match 'SlackTechnologies\.Slack'))
+Check "Slack is on the install-only list and Discord is not" (($installOnlyBody -match 'SlackTechnologies\.Slack') -and ($installOnlyBody -notmatch 'Discord\.Discord'))
 $fn = $ast.Find({ param($x) $x -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -eq 'Install-WingetApps' }, $true)
 Invoke-Expression $fn.Extent.Text
 "Install-WingetApps (install-only)"

@@ -39,10 +39,9 @@ $script:WingetDenylist = @(
     # Known Winget IDs that fail with "cannot be run from an administrator context".
     # Runtime refusals are appended to $env:TEMP\dotfiles-winget-user-phase.txt for the chained user phase.
 )
-# Installed when missing, never upgraded by this script: they update themselves, and their Squirrel installer wipes
-# its folder (failing while the app runs) and can collide with the app's own updater or another Squirrel installer.
+# Installed when missing, never upgraded by this script. Slack updates itself, and its Squirrel installer can collide
+# with another Squirrel installer (it once wrote itself into Discord's folder). Discord is upgraded normally.
 $script:WingetInstallOnly = @(
-    "Discord.Discord",
     "SlackTechnologies.Slack"
 )
 $script:WingetDeferFile = Join-Path $env:TEMP "dotfiles-winget-user-phase.txt"
