@@ -55,7 +55,7 @@ done
   echo 'set -euo pipefail'
   echo 'record_result() { echo "result:$1"; }'
   sed -n '/^version_matches() {/,/^}/p' "$repo/setup/wsl.sh"
-  sed -n '/^echo "==> 4b) Language servers/,/^echo "==> 5) fnm & uv"/p' "$repo/setup/wsl.sh" | sed '$d'
+  sed -n '/^echo "==> 4b) Language servers/,/^echo "==> 4c) fvm/p' "$repo/setup/wsl.sh" | sed '$d'
 } > "$work/step.sh"
 grep -q 'JDTLS_HOME=' "$work/step.sh" || fail "could not extract the language servers step"
 
