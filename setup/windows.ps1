@@ -1836,7 +1836,7 @@ foreach ($app in $core) { Smart-Scoop $app }
 # --- 3. Main App Block (CLI & Portable) ---
 $apps = @(
     "1password-cli", "localsend", "wiztree", "dust", "fzf", "jq",
-    "fnm", "gcc", "jetbrains-toolbox", "JetBrainsMono-NF", "llvm",
+    "fnm", "fvm", "gcc", "jetbrains-toolbox", "JetBrainsMono-NF", "llvm",
     "ninja", "podman", "podman-desktop", "sudo", "uv", "gdb", "cheat-engine",
     "syncthing", "rclone",
     "xmake", "cmake", "ripgrep", "neovim", "zellij", "helix", "zed", "lapce", "neovide", "trae", "graphviz", "zstd", "ngrok",

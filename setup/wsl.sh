@@ -338,6 +338,20 @@ else
     rm -rf "$jdtls_tmp" "$JDTLS_HOME.new"
 fi
 
+echo "==> 4c) fvm (Flutter Version Management)"
+# Official installer (no sudo, installs to ~/fvm/bin, refuses root). Saved to a file first, not piped.
+if ! smart_check "fvm" "$HOME/fvm/bin/fvm"; then
+    fvm_tmp=$(mktemp -d)
+    if curl -fsSL https://fvm.app/install.sh -o "$fvm_tmp/install.sh" && bash "$fvm_tmp/install.sh"; then
+        echo "[+] Installed fvm"
+        record_result installed
+    else
+        echo "Warning: fvm install failed"
+        record_result failed
+    fi
+    rm -rf "$fvm_tmp"
+fi
+
 echo "==> 5) fnm & uv"
 if ! smart_check "fnm" "$HOME/.local/share/fnm/fnm"; then
     curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell
