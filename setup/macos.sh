@@ -332,6 +332,8 @@ CASKS=(
   opencode-desktop
   osaurus
   handy
+  spokenly
+  voiceink
   wispr-flow
 
   # Browsers

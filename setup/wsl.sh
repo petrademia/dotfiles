@@ -349,7 +349,7 @@ if ! smart_check "fvm" "$HOME/fvm/bin/fvm"; then
         record_result installed
     else
         echo "Warning: fvm install failed"
-        record_result failed
+        record_result failed "fvm"
     fi
     rm -rf "$fvm_tmp"
 fi
