@@ -10,3 +10,4 @@ export PATH="/opt/homebrew/opt/libpq/bin:$PATH"   # psql, pg_dump (keg-only)
 # JAVA_HOME / java-use come from java.zsh (written by bootstrap/java-macos.sh)
 
 export PATH="$HOME/.local/bin:$PATH"
+[ -d "$HOME/fvm/bin" ] && export PATH="$HOME/fvm/bin:$PATH"   # fvm (WSL/Linux installer)

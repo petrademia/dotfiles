@@ -206,6 +206,7 @@ FORMULAS=(
   # Languages and build tools
   cmake
   fnm
+  fvm
   gcc
   go
   gradle
@@ -330,6 +331,7 @@ CASKS=(
   opencoworkai/tap/open-codesign
   opencode-desktop
   osaurus
+  handy
   wispr-flow
 
   # Browsers
