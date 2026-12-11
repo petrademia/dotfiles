@@ -16,6 +16,9 @@ check fails or jq is unavailable, setup checks packages individually.
   after the target's updater ran.
 - **Failed** - setup or verification failed for a version-managed target.
 
+The macOS, WSL and Windows summaries name each failure, so you do not have to scroll back for the
+warning.
+
 The macOS target total includes Homebrew formulas and casks, selected Mac App
 Store apps, Node LTS, Rust stable, npm globals, uv tools, Claude Code CLI,
 Hermes Agent, and Oh My Pi. It excludes transitive dependencies, plugins and
