@@ -6,6 +6,7 @@ trap 'echo "Setup interrupted"; exit 130' INT
 # exports CLAUDE_CONFIG_DIR=~/.claude-work, which sent every `claude plugin` command there instead.
 unset CLAUDE_CONFIG_DIR
 export PATH="$HOME/.local/bin:$PATH"
+
 # Tools whose active version `--versions` reports, as "label|command". Add new tools here only.
 VERSION_CHECKS=(
   'Homebrew|brew --version'
@@ -48,7 +49,7 @@ version_line() {
   local label=$1 output command_status first_line
   shift
   if output=$("$@" 2>&1); then
-    first_line=$(printf '%s\n' "$output" | awk 'NF && $0 !~ /^[[:space:]-]+$/ { print; exit }')
+    first_line=$(printf '%s\n' "$output" | awk 'NF && $0 !~ /^[[:space:]-]+$/ { sub(/^[[:space:]]+/, ""); print; exit }')
     if [ -n "$first_line" ]; then
       printf '  %-13s %s\n' "$label" "$first_line"
     else
