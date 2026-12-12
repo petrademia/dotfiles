@@ -2,6 +2,54 @@
 # WSL setup - installs Linux development and AI tools for Ubuntu/WSL.
 set -euo pipefail
 
+# Tools whose active version `--versions` reports, as "label|command". Add new tools here only.
+VERSION_CHECKS=(
+    'Node|node --version'
+    'Python|python3 --version'
+    'Go|go version'
+    'Rust|rustc --version'
+    'Java|java --version'
+    'Git|git --version'
+    'gh|gh --version'
+    'Codex|codex --version'
+    'Crush|crush --version'
+    'Claude|claude --version'
+)
+
+version_line() {
+    local label=$1 output first_line
+    shift
+    if output=$("$@" 2>&1); then
+        first_line=$(printf '%s\n' "$output" | awk 'NF && $0 !~ /^[[:space:]-]+$/ { sub(/^[[:space:]]+/, ""); print; exit }')
+        printf '  %-13s %s\n' "$label" "${first_line:-unavailable}"
+    else
+        printf '  %-13s not found or failed\n' "$label"
+        return 1
+    fi
+}
+
+# Prints the first version line of every tool as resolved on PATH; returns non-zero if any probe fails.
+print_versions() {
+    local entry failed=0 cmd
+    # shellcheck disable=SC1091
+    [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+    echo "Versions"
+    for entry in "${VERSION_CHECKS[@]}"; do
+        cmd=${entry#*|}
+        # Intentional word splitting: "label|command args" runs without eval.
+        # shellcheck disable=SC2086
+        version_line "${entry%%|*}" $cmd || failed=$((failed + 1))
+    done
+    [ "$failed" -eq 0 ]
+}
+
+case "${1:-}" in
+    "") ;;
+    --versions) print_versions; exit $? ;;
+    -h|--help) echo "Usage: setup.sh [--versions]"; echo "  --versions  print the active version of each tool and exit (no install)"; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; echo "Usage: setup.sh [--versions]" >&2; exit 2 ;;
+esac
+
 BASHRC="${HOME}/.bashrc"
 ZSHRC="${HOME}/.zshrc"
 INSTALLED_COUNT=0
@@ -840,19 +888,6 @@ for RC in "$BASHRC" "$ZSHRC"; do
 done
 
 echo
-echo "=== Versions ==="
-node --version 2>/dev/null || true
-python3 --version 2>/dev/null || true
-go version 2>/dev/null || true
-rustc --version 2>/dev/null || echo "rustc not found - run 'rustup default stable'"
-java -version 2>&1 | head -1 || true
-git --version 2>/dev/null || true
-gh --version 2>/dev/null | head -1 || true
-codex --version 2>/dev/null || true
-crush --version 2>/dev/null || true
-claude --version 2>/dev/null || true
-
-echo
 if [ "$FAILED_COUNT" -eq 0 ]; then
     echo "Setup finished: WSL setup"
 else
@@ -866,3 +901,4 @@ echo "  Skipped:   $SKIPPED_COUNT"
 echo "  Failed:    $FAILED_COUNT"
 [ -z "$FAILED_ITEMS" ] || echo "  Failed items: $FAILED_ITEMS"
 echo "Reload your shell: source ~/.zshrc  (or ~/.bashrc)"
+echo "Check active tool versions with: ./setup.sh --versions"
