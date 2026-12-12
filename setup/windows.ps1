@@ -88,7 +88,7 @@ $script:WingetApps = @(
     "eloston.ungoogled-chromium",
     "Deskflow.Deskflow", "SlackTechnologies.Slack", "Discord.Discord",
     "UpNote.UpNote",
-    "Gyan.FFmpeg", "MoonshotAI.Kimi", "Microsoft.Teams", "RevoUninstaller.RevoUninstallerPro",
+    "Gyan.FFmpeg", "Microsoft.Teams", "RevoUninstaller.RevoUninstallerPro",
     "Streetwriters.Notesnook",
     "StandardNotes.StandardNotes", "Automattic.Simplenote",
     "Joplin.Joplin", "Obsidian.Obsidian",
