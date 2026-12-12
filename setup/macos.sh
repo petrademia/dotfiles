@@ -6,6 +6,81 @@ trap 'echo "Setup interrupted"; exit 130' INT
 # exports CLAUDE_CONFIG_DIR=~/.claude-work, which sent every `claude plugin` command there instead.
 unset CLAUDE_CONFIG_DIR
 export PATH="$HOME/.local/bin:$PATH"
+# Tools whose active version `--versions` reports, as "label|command". Add new tools here only.
+VERSION_CHECKS=(
+  'Homebrew|brew --version'
+  'Node|node --version'
+  'pnpm|pnpm --version'
+  'Python|python3 --version'
+  'Go|go version'
+  'Rust|rustc --version'
+  'Java|java --version'
+  'Javac|javac --version'
+  'Maven|mvn --version'
+  'Gradle|gradle --version'
+  'Git|git --version'
+  'gh|gh --version'
+  'Atlassian|atlassian-cli --version'
+  '1Password|op --version'
+  'Codex|codex --version'
+  'Crush|crush --version'
+  'Claude|claude --version'
+  'Antigravity|agy --version'
+  'OMP|omp --version'
+  'Reasonix|reasonix --version'
+  'DSH|dsh --version'
+  'Wrangler|wrangler --version'
+  'gcloud|gcloud --version'
+  'rclone|rclone version'
+  'Firebase|firebase --version'
+  'Impeccable|impeccable --version'
+  'Goose|goose --version'
+  'kubectl|kubectl version --client'
+  'kind|kind version'
+  'k3d|k3d version'
+  'tmux|tmux -V'
+  'Zellij|zellij --version'
+  'Helix|hx --version'
+  'Zed|zed --version'
+)
+
+version_line() {
+  local label=$1 output command_status first_line
+  shift
+  if output=$("$@" 2>&1); then
+    first_line=$(printf '%s\n' "$output" | awk 'NF && $0 !~ /^[[:space:]-]+$/ { print; exit }')
+    if [ -n "$first_line" ]; then
+      printf '  %-13s %s\n' "$label" "$first_line"
+    else
+      printf '  %-13s unavailable\n' "$label"
+    fi
+  else
+    command_status=$?
+    printf '  %-13s failed (exit %s)\n' "$label" "$command_status"
+    printf '%s\n' "$output" | sed 's/^/    /'
+    return 1
+  fi
+}
+
+# Prints the first version line of every tool as resolved on PATH; exits non-zero if any probe fails.
+print_versions() {
+  local entry failed=0
+  [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+  echo "Versions"
+  for entry in "${VERSION_CHECKS[@]}"; do
+    # Split "label|command words" and run the command without eval.
+    version_line "${entry%%|*}" ${=${entry#*|}} || failed=$((failed + 1))
+  done
+  [ "$failed" -eq 0 ]
+}
+
+case "${1:-}" in
+  "") ;;
+  --versions) print_versions; exit $? ;;
+  -h|--help) echo "Usage: setup.sh [--versions]"; echo "  --versions  print the active version of each tool and exit (no install)"; exit 0 ;;
+  *) echo "Unknown option: $1" >&2; echo "Usage: setup.sh [--versions]" >&2; exit 2 ;;
+esac
+
 INSTALLED_COUNT=0
 UPDATED_COUNT=0
 CURRENT_COUNT=0
@@ -986,63 +1061,6 @@ else
 fi
 
 echo
-echo "Versions"
-
-[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-
-version_line() {
-  local label=$1 output command_status first_line
-  shift
-  if output=$("$@" 2>&1); then
-    first_line=$(printf '%s\n' "$output" | awk 'NF && $0 !~ /^[[:space:]-]+$/ { print; exit }')
-    if [ -n "$first_line" ]; then
-      printf '  %-13s %s\n' "$label" "$first_line"
-    else
-      printf '  %-13s unavailable\n' "$label"
-    fi
-  else
-    command_status=$?
-    printf '  %-13s failed (exit %s)\n' "$label" "$command_status"
-    printf '%s\n' "$output" | sed 's/^/    /'
-  fi
-}
-
-version_line Homebrew brew --version
-version_line Node node --version
-version_line pnpm pnpm --version
-version_line Python python3 --version
-version_line Go go version
-version_line Rust rustc --version
-version_line Java java --version
-version_line Javac javac --version
-version_line Maven mvn --version
-version_line Gradle gradle --version
-version_line Git git --version
-version_line gh gh --version
-version_line Atlassian atlassian-cli --version
-version_line 1Password op --version
-version_line Codex codex --version
-version_line Crush crush --version
-version_line Claude claude --version
-version_line Antigravity agy --version
-version_line OMP omp --version
-version_line Reasonix reasonix --version
-version_line DSH dsh --version
-version_line Wrangler wrangler --version
-version_line gcloud gcloud --version
-version_line rclone rclone version
-version_line Firebase firebase --version
-version_line Impeccable impeccable --version
-version_line Goose goose --version
-version_line kubectl kubectl version --client
-version_line kind kind version
-version_line k3d k3d version
-version_line tmux tmux -V
-version_line Zellij zellij --version
-version_line Helix hx --version
-version_line Zed zed --version
-
-echo
 if [ "$FAILED_COUNT" -eq 0 ]; then
   echo "Setup finished"
 else
@@ -1064,6 +1082,8 @@ fi
 echo
 echo "Restart your terminal or run:"
 echo "source ~/.zshrc"
+echo
+echo "Check active tool versions with: ./setup.sh --versions"
 echo
 echo "Manual follow-ups (if needed):"
 echo "  Reboot for DisplayLink; install Wavlink drivers: https://www.wavlink.com/en_us/Drivers.html"
