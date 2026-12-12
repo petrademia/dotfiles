@@ -241,6 +241,9 @@ brew trust omar16100/atlassian-cli
 brew tap netbirdio/tap
 brew trust netbirdio/tap
 
+brew tap compass-browser/tap
+brew trust --cask compass-browser/tap/compass
+
 brew tap phibrowser/tap
 brew trust --cask phibrowser/tap/phi
 
@@ -419,6 +422,7 @@ CASKS=(
   # Browsers
   ardia
   brave-browser
+  compass-browser/tap/compass
   crest-browser
   firefox
   firefox@developer-edition
