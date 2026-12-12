@@ -2338,7 +2338,9 @@ if (!(Test-Path $wsScoop) -and !(Get-Command window-switcher -ErrorAction Silent
     scoop install window-switcher
 }
 
-$wsExe = Get-ChildItem -Path "$env:USERPROFILE\scoop\apps\window-switcher" -Recurse -Filter "window-switcher.exe" | Select-Object -ExpandProperty FullName -First 1
+# Scoop's `current` link, not a versioned folder: autostart keeps working after an update and `scoop cleanup`.
+$wsExe = Join-Path $env:USERPROFILE "scoop\apps\window-switcher\current\window-switcher.exe"
+if (-not (Test-Path -LiteralPath $wsExe)) { $wsExe = $null }
 
 if ($wsExe) {
     if (!(Get-Process window-switcher -ErrorAction SilentlyContinue)) {
