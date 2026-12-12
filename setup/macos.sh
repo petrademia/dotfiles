@@ -165,6 +165,12 @@ brew trust omar16100/atlassian-cli
 brew tap netbirdio/tap
 brew trust netbirdio/tap
 
+brew tap phibrowser/tap
+brew trust --cask phibrowser/tap/phi
+
+brew tap yetanotherbrowser/tap
+brew trust --cask yetanotherbrowser/tap/yab
+
 # The repo is jundot/omlx, not jundot/homebrew-omlx, so brew's default clone URL
 # 404s (and git then asks for a GitHub login). Pass the URL, but only on first
 # tap: an existing tap with another remote makes brew report a mismatch.
@@ -335,7 +341,9 @@ CASKS=(
   wispr-flow
 
   # Browsers
+  ardia
   brave-browser
+  crest-browser
   firefox
   firefox@developer-edition
   floorp
@@ -346,15 +354,18 @@ CASKS=(
   librewolf
   microsoft-edge
   mullvad-browser
+  nook
   opera
   orion
+  phibrowser/tap/phi
   search-browser
-  sigmaos
   ungoogled-chromium
   vivaldi
   vivaldi@snapshot
   waterfox
+  yetanotherbrowser/tap/yab
   zen
+  zephium
 
   # Containers and dev services
   gcloud-cli
@@ -404,6 +415,7 @@ CASKS=(
   omnidisksweeper
   rectangle
   scroll-reverser
+  vorssaint
 
   # Fonts
   font-jetbrains-mono-nerd-font
