@@ -267,7 +267,7 @@ git pull
 
 Then run the platform-specific setup again:
 
-- macOS: `./setup.sh` and `zsh bootstrap/macos.sh`
+- macOS: `./setup.sh` and `zsh bootstrap/macos.sh`; `./setup.sh --versions` prints each tool's active version without installing (macOS only)
 - WSL: `./setup.sh`
 - Windows: `.\setup\windows.ps1 -UserPhase` (and `-AdminPhase` when the script says admin work is pending)
 
