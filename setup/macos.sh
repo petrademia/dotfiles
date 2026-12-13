@@ -247,6 +247,9 @@ brew trust --cask compass-browser/tap/compass
 brew tap kamillobinski/thock
 brew trust --cask kamillobinski/thock/thock
 
+brew tap stablyai/orca
+brew trust --cask stablyai/orca/orca
+
 brew tap phibrowser/tap
 brew trust --cask phibrowser/tap/phi
 
@@ -419,6 +422,8 @@ CASKS=(
   opencoworkai/tap/open-codesign
   opencode-desktop
   osaurus
+  stablyai/orca/orca
+  t3-code
   handy
   spokenly
   voiceink
@@ -1104,4 +1109,6 @@ echo "  Run \`/impeccable init\` per project; create Kubernetes clusters with \`
 echo "  Alacritty and qBittorrent are unsigned and disabled in Homebrew, so setup skips them:"
 echo "    Alacritty: build it (git checkout v0.17.0 && make app) or use the release DMG."
 echo "    qBittorrent: download the DMG from qbittorrent.org."
+echo "  Rex (Superlogical terminal, macOS 15+) and Infinitary have no Homebrew cask; download the DMGs:"
+echo "    https://www.superlogical.com/rex/docs/installation and https://getinfinitary.com/downloads/"
 echo "    Then clear quarantine: xattr -dr com.apple.quarantine /Applications/<App>.app"
