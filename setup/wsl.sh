@@ -449,6 +449,34 @@ if ! smart_check "kotlin-language-server" "$KLS_HOME"; then
     rm -rf "$kls_tmp"
 fi
 
+echo "==> 4f) tectonic (self-contained LaTeX engine)"
+# Not packaged for apt; the static musl release needs no TeX distribution.
+if ! smart_check "tectonic" "$HOME/.local/bin/tectonic"; then
+    case "$(uname -m)" in
+        x86_64) TECTONIC_ARCH="x86_64-unknown-linux-musl" ;;
+        aarch64) TECTONIC_ARCH="aarch64-unknown-linux-musl" ;;
+        *) TECTONIC_ARCH="" ;;
+    esac
+    tectonic_tmp=$(mktemp -d)
+    tectonic_url=""
+    if [ -n "$TECTONIC_ARCH" ]; then
+        tectonic_url=$(curl -fsSL https://api.github.com/repos/tectonic-typesetting/tectonic/releases/latest \
+            | jq -r --arg a "$TECTONIC_ARCH" '[.assets[].browser_download_url | select(endswith($a + ".tar.gz"))][0] // empty' || true)
+    fi
+    if [ -n "$tectonic_url" ] \
+        && curl -fsSL "$tectonic_url" -o "$tectonic_tmp/tectonic.tar.gz" \
+        && tar -xzf "$tectonic_tmp/tectonic.tar.gz" -C "$tectonic_tmp" tectonic \
+        && mkdir -p "$HOME/.local/bin" \
+        && install -m 0755 "$tectonic_tmp/tectonic" "$HOME/.local/bin/tectonic"; then
+        echo "[+] Installed tectonic"
+        record_result installed
+    else
+        echo "Warning: tectonic install failed"
+        record_result failed "tectonic"
+    fi
+    rm -rf "$tectonic_tmp"
+fi
+
 echo "==> 5) fnm & uv"
 if ! smart_check "fnm" "$HOME/.local/share/fnm/fnm"; then
     curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell
