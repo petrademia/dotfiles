@@ -289,6 +289,7 @@ FORMULAS=(
   neovim
   p7zip
   pandoc
+  tectonic
   rclone
   ripgrep
   socat

@@ -1839,7 +1839,7 @@ $apps = @(
     "fnm", "fvm", "gcc", "jetbrains-toolbox", "JetBrainsMono-NF", "llvm",
     "ninja", "podman", "podman-desktop", "sudo", "uv", "gdb", "cheat-engine",
     "syncthing", "rclone", "herdr", "orca", "handy", "tty7",
-    "xmake", "cmake", "ripgrep", "neovim", "zellij", "helix", "zed", "lapce", "neovide", "trae", "graphviz", "zstd", "ngrok",
+    "tectonic", "xmake", "cmake", "ripgrep", "neovim", "zellij", "helix", "zed", "lapce", "neovide", "trae", "graphviz", "zstd", "ngrok",
     "gradle", "maven", "python", "jdtls", "kotlin", "ktlint", "detekt", "plantuml", "z3", "sqlite",
     "kubectl", "kind", "k3d",
     "potplayer", "firefox-nightly", "thorium", "min", "chromium"
