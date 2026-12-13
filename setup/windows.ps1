@@ -1838,7 +1838,7 @@ $apps = @(
     "1password-cli", "localsend", "wiztree", "dust", "fzf", "jq",
     "fnm", "fvm", "gcc", "jetbrains-toolbox", "JetBrainsMono-NF", "llvm",
     "ninja", "podman", "podman-desktop", "sudo", "uv", "gdb", "cheat-engine",
-    "syncthing", "rclone", "herdr", "orca",
+    "syncthing", "rclone", "herdr", "orca", "handy",
     "xmake", "cmake", "ripgrep", "neovim", "zellij", "helix", "zed", "lapce", "neovide", "trae", "graphviz", "zstd", "ngrok",
     "gradle", "maven", "python", "jdtls", "kotlin", "ktlint", "detekt", "plantuml", "z3", "sqlite",
     "kubectl", "kind", "k3d",
