@@ -244,6 +244,9 @@ brew trust netbirdio/tap
 brew tap compass-browser/tap
 brew trust --cask compass-browser/tap/compass
 
+brew tap kamillobinski/thock
+brew trust --cask kamillobinski/thock/thock
+
 brew tap phibrowser/tap
 brew trust --cask phibrowser/tap/phi
 
@@ -497,6 +500,8 @@ CASKS=(
   omnidisksweeper
   rectangle
   scroll-reverser
+  tendedero
+  kamillobinski/thock/thock
   vorssaint
 
   # Fonts
