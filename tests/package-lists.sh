@@ -35,4 +35,8 @@ done
 grep -qE '^  brew tap jundot/omlx https://github\.com/jundot/omlx$' "$script" \
   || fail "jundot/omlx tap must be given its repository URL"
 
+# Homebrew's ask mode prompts when a formula pulls in a dependency and would stall an interactive run.
+grep -q '^export HOMEBREW_NO_ASK=1$' "$script" \
+  || fail "setup must export HOMEBREW_NO_ASK=1 so brew never waits for a confirmation"
+
 printf 'Package list checks passed.\n'

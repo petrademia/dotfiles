@@ -6,6 +6,8 @@ trap 'echo "Setup interrupted"; exit 130' INT
 # exports CLAUDE_CONFIG_DIR=~/.claude-work, which sent every `claude plugin` command there instead.
 unset CLAUDE_CONFIG_DIR
 export PATH="$HOME/.local/bin:$PATH"
+# Homebrew asks "Do you want to proceed?" when an install pulls in a dependency (ask mode). Setup runs unattended.
+export HOMEBREW_NO_ASK=1
 
 # Tools whose active version `--versions` reports, as "label|command". Add new tools here only.
 VERSION_CHECKS=(
