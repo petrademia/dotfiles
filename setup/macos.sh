@@ -302,6 +302,10 @@ FORMULAS=(
   go
   gradle
   jdtls
+  kotlin
+  kotlin-language-server
+  ktlint
+  detekt
   llvm
   maven
   ninja

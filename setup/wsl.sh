@@ -416,6 +416,39 @@ if ! smart_check "herdr" "$HOME/.local/bin/herdr"; then
     rm -rf "$herdr_tmp"
 fi
 
+echo "==> 4e) ktlint and kotlin-language-server"
+# Both are released as plain files by their projects (no SDKMAN candidate); both need a JDK at run time.
+mkdir -p "$HOME/.local/bin"
+if ! smart_check "ktlint" "$HOME/.local/bin/ktlint"; then
+    ktlint_tmp=$(mktemp -d)
+    if curl -fsSL https://github.com/pinterest/ktlint/releases/latest/download/ktlint -o "$ktlint_tmp/ktlint" \
+        && install -m 0755 "$ktlint_tmp/ktlint" "$HOME/.local/bin/ktlint"; then
+        echo "[+] Installed ktlint"
+        record_result installed
+    else
+        echo "Warning: ktlint install failed"
+        record_result failed "ktlint"
+    fi
+    rm -rf "$ktlint_tmp"
+fi
+KLS_HOME="$HOME/.local/share/kotlin-language-server"
+if ! smart_check "kotlin-language-server" "$KLS_HOME"; then
+    kls_tmp=$(mktemp -d)
+    if curl -fsSL https://github.com/fwcd/kotlin-language-server/releases/latest/download/server.zip -o "$kls_tmp/server.zip" \
+        && unzip -q "$kls_tmp/server.zip" -d "$kls_tmp/out" \
+        && [ -x "$kls_tmp/out/server/bin/kotlin-language-server" ] \
+        && mkdir -p "$KLS_HOME" && cp -a "$kls_tmp/out/server/." "$KLS_HOME/" \
+        && ln -sfn "$KLS_HOME/bin/kotlin-language-server" "$HOME/.local/bin/kotlin-language-server"; then
+        echo "[+] Installed kotlin-language-server"
+        record_result installed
+    else
+        rm -rf "$KLS_HOME"
+        echo "Warning: kotlin-language-server install failed"
+        record_result failed "kotlin-language-server"
+    fi
+    rm -rf "$kls_tmp"
+fi
+
 echo "==> 5) fnm & uv"
 if ! smart_check "fnm" "$HOME/.local/share/fnm/fnm"; then
     curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell
@@ -459,6 +492,17 @@ else
     record_result failed "gradle"
     echo "[-] gradle via sdkman install failed"
 fi
+for candidate in kotlin detekt; do
+    if [ -d "$HOME/.sdkman/candidates/$candidate/current" ]; then
+        record_result skipped
+        echo "[-] $candidate already present. Skipping..."
+    elif (sdk install "$candidate"); then
+        record_result installed
+    else
+        record_result failed "$candidate"
+        echo "[-] $candidate via sdkman install failed"
+    fi
+done
 set -u
 echo "    (JDK matrix: run bootstrap/java-wsl.sh)"
 

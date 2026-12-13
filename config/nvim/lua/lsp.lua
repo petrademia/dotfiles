@@ -17,6 +17,12 @@ vim.lsp.config("clangd", {
   root_markers = { "compile_commands.json", "compile_flags.txt", ".clangd", ".git" },
 })
 
+vim.lsp.config("kotlin_language_server", {
+  cmd = { "kotlin-language-server" },
+  filetypes = { "kotlin" },
+  root_markers = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", "pom.xml", ".git" },
+})
+
 -- jdtls keeps project state in a workspace directory that must be unique per project.
 vim.lsp.config("jdtls", {
   cmd = function(dispatchers, config)
@@ -31,7 +37,7 @@ vim.lsp.config("jdtls", {
   root_markers = { "gradlew", "mvnw", "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", ".git" },
 })
 
-for server, binary in pairs({ gopls = "gopls", clangd = "clangd", jdtls = "jdtls" }) do
+for server, binary in pairs({ gopls = "gopls", clangd = "clangd", jdtls = "jdtls", kotlin_language_server = "kotlin-language-server" }) do
   if vim.fn.executable(binary) == 1 then
     vim.lsp.enable(server)
   end

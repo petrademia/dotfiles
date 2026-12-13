@@ -10,7 +10,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 mkdir -p "$work/cfg" "$work/bin" "$work/a" "$work/b"
 ln -s "$repo/config/nvim" "$work/cfg/nvim"
-for s in gopls clangd; do printf '#!/bin/sh\nsleep 2\n' > "$work/bin/$s"; done
+for s in gopls clangd kotlin-language-server; do printf '#!/bin/sh\nsleep 2\n' > "$work/bin/$s"; done
 printf '#!/bin/sh\necho "$@" >> "%s/jdtls-args"\nsleep 2\n' "$work" > "$work/bin/jdtls"
 chmod +x "$work/bin/"*
 touch "$work/a/pom.xml" "$work/a/A.java" "$work/b/pom.xml" "$work/b/B.java"
@@ -20,21 +20,21 @@ nv() {
   XDG_CONFIG_HOME=$work/cfg XDG_CACHE_HOME=$work/cache XDG_STATE_HOME=$work/state XDG_DATA_HOME=$work/data \
     PATH="$PATH_FOR_NVIM" "$nvim_bin" --headless "$@" 2>&1
 }
-enabled='lua print(tostring(vim.lsp.is_enabled("gopls")), tostring(vim.lsp.is_enabled("clangd")), tostring(vim.lsp.is_enabled("jdtls")))'
+enabled='lua print(tostring(vim.lsp.is_enabled("gopls")), tostring(vim.lsp.is_enabled("clangd")), tostring(vim.lsp.is_enabled("jdtls")), tostring(vim.lsp.is_enabled("kotlin_language_server")))'
 
 PATH_FOR_NVIM="$work/bin:/usr/bin:/bin"
 got=$(nv -c "$enabled" -c 'qa!' </dev/null | tail -1 | tr -d '\r')
-[ "$got" = "true true true" ] || fail "with all servers on PATH expected 'true true true', got '$got'"
+[ "$got" = "true true true true" ] || fail "with all servers on PATH expected 'true true true', got '$got'"
 
 rm -f "$work/bin/gopls"
 PATH_FOR_NVIM="$work/bin:/usr/bin:/bin"
 got=$(nv -c "$enabled" -c 'qa!' </dev/null | tail -1 | tr -d '\r')
-[ "$got" = "false true true" ] || fail "without gopls expected 'false true true', got '$got'"
+[ "$got" = "false true true true" ] || fail "without gopls expected 'false true true true', got '$got'"
 
 mkdir -p "$work/empty"
 PATH_FOR_NVIM="$work/empty"
 out=$(nv -c "$enabled" -c 'qa!' </dev/null)
-[ "$(printf '%s' "$out" | tail -1 | tr -d '\r')" = "false false false" ] || fail "with no servers expected all disabled, got: $out"
+[ "$(printf '%s' "$out" | tail -1 | tr -d '\r')" = "false false false false" ] || fail "with no servers expected all disabled, got: $out"
 grep -qi 'error' <<< "$out" && fail "startup printed an error with no servers installed: $out"
 
 PATH_FOR_NVIM="$work/bin:/usr/bin:/bin"
