@@ -474,6 +474,7 @@ CASKS=(
   libreoffice
   notesnook
   obsidian
+  quiet-md
   simplenote
   standard-notes
 
@@ -1117,4 +1118,6 @@ echo "    Alacritty: build it (git checkout v0.17.0 && make app) or use the rele
 echo "    qBittorrent: download the DMG from qbittorrent.org."
 echo "  Rex (Superlogical terminal, macOS 15+) and Infinitary have no Homebrew cask; download the DMGs:"
 echo "    https://www.superlogical.com/rex/docs/installation and https://getinfinitary.com/downloads/"
+echo "  tty7 (terminal that outlives its window) has no Homebrew cask; download the DMG:"
+echo "    https://github.com/l0ng-ai/tty7/releases/latest"
 echo "    Then clear quarantine: xattr -dr com.apple.quarantine /Applications/<App>.app"
