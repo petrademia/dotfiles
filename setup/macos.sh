@@ -290,6 +290,7 @@ FORMULAS=(
   p7zip
   pandoc
   tectonic
+  typst
   rclone
   ripgrep
   socat
