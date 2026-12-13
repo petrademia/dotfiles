@@ -477,6 +477,29 @@ if ! smart_check "tectonic" "$HOME/.local/bin/tectonic"; then
     rm -rf "$tectonic_tmp"
 fi
 
+echo "==> 4g) typst (markup-based typesetting)"
+# Static musl release (a .tar.xz, like helix above); one binary, no TeX distribution.
+if ! smart_check "typst" "$HOME/.local/bin/typst"; then
+    case "$(uname -m)" in
+        x86_64) TYPST_ARCH="x86_64-unknown-linux-musl" ;;
+        aarch64) TYPST_ARCH="aarch64-unknown-linux-musl" ;;
+        *) TYPST_ARCH="" ;;
+    esac
+    typst_tmp=$(mktemp -d)
+    if [ -n "$TYPST_ARCH" ] \
+        && curl -fsSL "https://github.com/typst/typst/releases/latest/download/typst-${TYPST_ARCH}.tar.xz" -o "$typst_tmp/typst.tar.xz" \
+        && tar -xJf "$typst_tmp/typst.tar.xz" -C "$typst_tmp" --strip-components=1 --wildcards '*/typst' \
+        && mkdir -p "$HOME/.local/bin" \
+        && install -m 0755 "$typst_tmp/typst" "$HOME/.local/bin/typst"; then
+        echo "[+] Installed typst"
+        record_result installed
+    else
+        echo "Warning: typst install failed"
+        record_result failed "typst"
+    fi
+    rm -rf "$typst_tmp"
+fi
+
 echo "==> 5) fnm & uv"
 if ! smart_check "fnm" "$HOME/.local/share/fnm/fnm"; then
     curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell
