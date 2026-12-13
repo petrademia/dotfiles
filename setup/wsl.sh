@@ -402,6 +402,20 @@ if ! smart_check "fvm" "$HOME/fvm/bin/fvm"; then
     rm -rf "$fvm_tmp"
 fi
 
+echo "==> 4d) herdr (agent terminal multiplexer)"
+# Official installer, saved to a file first instead of piped to sh.
+if ! smart_check "herdr" "$HOME/.local/bin/herdr"; then
+    herdr_tmp=$(mktemp -d)
+    if curl -fsSL https://herdr.dev/install.sh -o "$herdr_tmp/install.sh" && sh "$herdr_tmp/install.sh"; then
+        echo "[+] Installed herdr"
+        record_result installed
+    else
+        echo "Warning: herdr install failed"
+        record_result failed "herdr"
+    fi
+    rm -rf "$herdr_tmp"
+fi
+
 echo "==> 5) fnm & uv"
 if ! smart_check "fnm" "$HOME/.local/share/fnm/fnm"; then
     curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell
