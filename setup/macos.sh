@@ -826,7 +826,7 @@ else
 fi
 echo "==> Updating Impeccable skills"
 # update needs an existing install, so a fresh machine falls through to install.
-if ! npx --yes impeccable@latest update --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks \
+if ! npx --yes impeccable@latest update --yes --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks \
   && ! npx --yes impeccable@latest install --yes --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks; then
   echo "==> Retrying with the signed Impeccable GitHub release bundle"
   impeccable_release=$(curl -fsSL "https://api.github.com/repos/pbakaus/impeccable/releases?per_page=100" \
@@ -837,7 +837,7 @@ if ! npx --yes impeccable@latest update --scope=global --providers=claude,codex,
       if curl -fsSL "$impeccable_release_url" -o "$impeccable_bundle_dir/universal.zip" \
         && curl -fsSL "$impeccable_release_url.sig.json" -o "$impeccable_bundle_dir/universal.zip.sig.json" \
         && IMPECCABLE_BUNDLE_PATH="$impeccable_bundle_dir/universal.zip" \
-          npx --yes impeccable@latest update --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks; then
+          npx --yes impeccable@latest update --yes --scope=global --providers=claude,codex,cursor,gemini,opencode,pi --no-hooks; then
         rm -rf -- "$impeccable_bundle_dir"
       else
         rm -rf -- "$impeccable_bundle_dir"
