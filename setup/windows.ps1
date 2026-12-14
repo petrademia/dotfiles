@@ -1143,6 +1143,59 @@ public class DotfilesWallpaper {
     if (Test-Path $cached) { Remove-Item $cached -Force -ErrorAction SilentlyContinue }
 }
 
+# File Explorer layout: navigation pane, Quick Access privacy, density. Idempotent.
+function Set-WindowsExplorerLayout {
+    $adv = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+    # Navigation pane: show all folders and follow the current folder.
+    Set-ItemProperty -Path $adv -Name NavPaneShowAllFolders -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    Set-ItemProperty -Path $adv -Name NavPaneExpandToCurrentFolder -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    # Compact view: denser rows (View > Compact view).
+    Set-ItemProperty -Path $adv -Name UseCompactMode -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    # Quick Access: no automatic frequent folders or recent files (pins are kept).
+    $explorer = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
+    Set-ItemProperty -Path $explorer -Name ShowFrequent -Type DWord -Value 0 -ErrorAction SilentlyContinue
+    Set-ItemProperty -Path $explorer -Name ShowRecent -Type DWord -Value 0 -ErrorAction SilentlyContinue
+    # Navigation pane roots (System.IsPinnedToNameSpaceTree): pin Libraries, hide Gallery and Home.
+    $navRoots = @(
+        @{ Name = "Libraries"; Clsid = "{031E4825-7B94-4dc3-B131-E946B44C8DD5}"; Pinned = 1 },
+        @{ Name = "Gallery"; Clsid = "{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}"; Pinned = 0 },
+        @{ Name = "Home"; Clsid = "{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"; Pinned = 0 }
+    )
+    foreach ($root in $navRoots) {
+        if (-not (Set-HkcuRegValue "Software\Classes\CLSID\$($root.Clsid)" "System.IsPinnedToNameSpaceTree" $root.Pinned)) {
+            Write-Host "[!] Navigation pane '$($root.Name)' setting failed." -ForegroundColor DarkYellow
+        }
+    }
+}
+
+# Windows Terminal does not detect Scoop's Git, so add a Git Bash profile for it. Idempotent.
+function Set-WindowsTerminalGitBashProfile {
+    $gitDir = Join-Path $env:USERPROFILE "scoop\apps\git\current"
+    $bash = Join-Path $gitDir "bin\bash.exe"
+    $settings = Join-Path $env:LOCALAPPDATA "Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+    if (!(Test-Path $bash) -or !(Test-Path $settings)) { return }
+    $guid = "{2b8c3f1e-6d4a-5e7b-9a10-4c5d6e7f8a92}"
+    try {
+        $config = Get-Content $settings -Raw | ConvertFrom-Json -ErrorAction Stop
+        $existing = @($config.profiles.list)
+        if ($existing | Where-Object { $_.guid -eq $guid }) { return }
+        $gitProfile = [pscustomobject]@{
+            guid = $guid
+            name = "Git Bash"
+            commandline = "`"$bash`" --login -i"
+            startingDirectory = "%USERPROFILE%"
+            icon = Join-Path $gitDir "usr\share\git\git-for-windows.ico"
+            hidden = $false
+        }
+        $config.profiles.list = @($existing + $gitProfile)
+        $json = ConvertTo-Json -InputObject $config -Depth 20
+        [System.IO.File]::WriteAllText($settings, $json, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Host "[+] Added Git Bash profile to Windows Terminal." -ForegroundColor Green
+    } catch {
+        Write-Host "[!] Windows Terminal Git Bash profile skipped: $($_.Exception.Message)" -ForegroundColor DarkYellow
+    }
+}
+
 function Set-WindowsHostUserDefaults {
     Write-Host "Applying Windows user defaults..." -ForegroundColor Cyan
 
@@ -1151,6 +1204,8 @@ function Set-WindowsHostUserDefaults {
     Set-ItemProperty -Path $adv -Name Hidden -Type DWord -Value 1 -ErrorAction SilentlyContinue
     # Folder Options > Open File Explorer to: This PC (1), not Home (2).
     Set-ItemProperty -Path $adv -Name LaunchTo -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    Set-WindowsExplorerLayout
+    Set-WindowsTerminalGitBashProfile
     # Settings > System > For developers > End Task on the taskbar.
     $endTask = Join-Path $adv "TaskbarDeveloperSettings"
     if (!(Test-Path $endTask)) { New-Item -Path $endTask -Force | Out-Null }

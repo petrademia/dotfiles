@@ -167,6 +167,15 @@ integrations:
   `~/Screenshots`, enable faster key repeat and tap-to-click, disable Sticky
   Keys (Shift five times), and disable Windows three-finger swipe/tap so
   ThreeFingerDrag can own the gesture.
+- **File Explorer layout:** pin Libraries in the navigation pane, hide Gallery
+  and Home, show all folders and expand to the current folder, use compact
+  view, and turn off automatic frequent folders and recent files in Quick
+  Access (pinned folders are untouched). Pin folders yourself with right-click
+  > Pin to Quick access. Restart Explorer to see the change.
+- **Windows Terminal:** adds a **Git Bash** profile that runs Scoop's Git
+  `bash.exe`. Windows Terminal only auto-detects Git for Windows in Program
+  Files. Skipped when Scoop `git` or Terminal's `settings.json` is missing
+  (open Terminal once, then re-run setup).
 - **Wallpaper and lock screen:** Windows Spotlight (daily Bing image) for both
   the desktop background and the lock screen. Hide the **Learn about this
   picture** desktop icon; wallpaper still rotates.
@@ -345,6 +354,7 @@ search and Cargo managers.
 ## Git and SSH
 
 Git uses SSH via the 1Password SSH agent (`global/AGENTS.md`). `setup/windows.ps1` sets System OpenSSH and syncs `config/1password/ssh-agent.toml`.
+On Windows, Scoop's `git` package also provides Git Bash (`bash.exe` on PATH via the Scoop shim); no separate install is needed. `gh` is installed by Scoop too and authenticated by `bootstrap/post-setup.ps1`.
 On macOS, setup routes GitHub SSH through port 443 for networks that block port 22.
 
 | 1Password SSH item | Host |
