@@ -32,6 +32,7 @@ calls() { grep -c "$1" "$STUB_LOG" || true; }
 
 STUB_UPDATE_RC=0 run
 [ "$(calls ' update ')" = 1 ] && [ "$(calls ' install ')" = 0 ] && [ "$(calls '^curl')" = 0 ] || fail "existing install: expected only update"
+[ "$(calls " update --yes ")" = 1 ] || fail "update must pass --yes so it never prompts"
 
 STUB_UPDATE_RC=1 STUB_INSTALL_RC=0 run
 [ "$(calls ' install ')" = 1 ] || fail "fresh machine: install was not tried after update failed"
