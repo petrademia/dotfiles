@@ -170,8 +170,13 @@ integrations:
 - **File Explorer layout:** pin Libraries in the navigation pane, hide Gallery
   and Home, show all folders and expand to the current folder, use compact
   view, and turn off automatic frequent folders and recent files in Quick
-  Access (pinned folders are untouched). Pin folders yourself with right-click
-  > Pin to Quick access. Restart Explorer to see the change.
+  Access (pinned folders are untouched). It also turns off OneDrive/Microsoft
+  365 sync notifications and account-based insights, shows empty drives and the
+  full path in the title bar, runs each Explorer window in its own process, and
+  restores the classic right-click menu (no "Show more options"; delete HKCU
+  `Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}` to revert).
+  Pin folders yourself with right-click > Pin to Quick access. Restart Explorer
+  to see the changes.
 - **Windows Terminal:** adds a **Git Bash** profile that runs Scoop's Git
   `bash.exe`. Windows Terminal only auto-detects Git for Windows in Program
   Files. Skipped when Scoop `git` or Terminal's `settings.json` is missing
