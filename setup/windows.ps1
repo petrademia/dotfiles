@@ -1155,6 +1155,23 @@ function Set-WindowsExplorerLayout {
     $explorer = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
     Set-ItemProperty -Path $explorer -Name ShowFrequent -Type DWord -Value 0 -ErrorAction SilentlyContinue
     Set-ItemProperty -Path $explorer -Name ShowRecent -Type DWord -Value 0 -ErrorAction SilentlyContinue
+    # No OneDrive / Microsoft 365 nags inside Explorer (Options > View > Show sync provider notifications).
+    Set-ItemProperty -Path $adv -Name ShowSyncProviderNotifications -Type DWord -Value 0 -ErrorAction SilentlyContinue
+    # Options > General > Privacy: no account-based insights (cloud files mixed into Quick Access).
+    Set-ItemProperty -Path $explorer -Name ShowCloudFilesInQuickAccess -Type DWord -Value 0 -ErrorAction SilentlyContinue
+    # Options > View: show empty drives (card readers, USB sticks) and launch each window in its own process,
+    # so one crashed window does not take the others down.
+    Set-ItemProperty -Path $adv -Name HideDrivesWithNoMedia -Type DWord -Value 0 -ErrorAction SilentlyContinue
+    Set-ItemProperty -Path $adv -Name SeparateProcess -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    # Options > View: display the full path in the title bar.
+    $cabinet = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState"
+    if (!(Test-Path $cabinet)) { New-Item -Path $cabinet -Force | Out-Null }
+    Set-ItemProperty -Path $cabinet -Name FullPath -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    # Windows 11: classic right-click menu without "Show more options". An empty InprocServer32 default value
+    # under this CLSID disables the new menu. Delete the CLSID key to revert.
+    $classicMenu = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"
+    if (!(Test-Path $classicMenu)) { New-Item -Path $classicMenu -Force | Out-Null }
+    Set-ItemProperty -Path $classicMenu -Name "(default)" -Value "" -ErrorAction SilentlyContinue
     # Navigation pane roots (System.IsPinnedToNameSpaceTree): pin Libraries, hide Gallery and Home.
     $navRoots = @(
         @{ Name = "Libraries"; Clsid = "{031E4825-7B94-4dc3-B131-E946B44C8DD5}"; Pinned = 1 },
