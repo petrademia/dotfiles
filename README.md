@@ -382,6 +382,10 @@ Setup also installs Caveman, ponytail, [Floorplan](https://github.com/haydenschm
 The Impeccable design skills are available globally for Claude, Codex, Cursor,
 Gemini, OpenCode, and Pi.
 Re-running setup updates both the Impeccable CLI and its installed skills.
+The UI skill collections [Emil Kowalski](https://github.com/emilkowalski/skills), [jakubkrehel](https://github.com/jakubkrehel/skills),
+[transitions.dev](https://github.com/Jakubantalik/transitions.dev) and [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+are cloned under `~/.local/share` and linked into the shared skill folders by `install.sh`, like the engineering skills.
+The transitions.dev `transitions-agent` skill is not installed: it calls a hosted service and needs a license key.
 It also updates Caveman, Ponytail and Floorplan through Claude Code's plugin updater and
 refreshes only their Codex marketplace sources.
 

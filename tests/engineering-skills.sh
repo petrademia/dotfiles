@@ -19,6 +19,15 @@ for name in addyosmani-agent-skills mattpocock-skills; do
   command git -C "$upstream" add .
   command git -C "$upstream" commit -qm initial
 done
+# A collection whose skills live outside skills/ is linked from its configured subdirectory.
+upstream="$test_root/nextlevelbuilder-ui-ux-pro-max-skill"
+command git init -q "$upstream"
+command git -C "$upstream" config user.name Test
+command git -C "$upstream" config user.email test@example.invalid
+mkdir -p "$upstream/.claude/skills/uiux"
+printf 'uiux\n' > "$upstream/.claude/skills/uiux/SKILL.md"
+command git -C "$upstream" add .
+command git -C "$upstream" commit -qm initial
 # Exercise the real clone/pull flow against local upstreams.
 git() {
   if [ "$1" = clone ]; then
@@ -35,6 +44,7 @@ install_engineering_skills >/dev/null
 cmp "$test_home/.agents/skills/tdd/SKILL.md" <(printf 'custom tdd\n')
 test -L "$test_home/.agents/skills/review"
 test -L "$test_home/.claude/skills/tdd"
+test -L "$test_home/.claude/skills/uiux"
 # References outside an individual skill remain reachable through the link.
 cmp "$test_home/.agents/skills/review/../../references/checklist.md" "$test_root/addyosmani-agent-skills/references/checklist.md"
 output=$(install_engineering_skills)
