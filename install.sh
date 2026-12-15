@@ -216,8 +216,13 @@ install_shared_global_skills "$HOME/.local/share/pstack-cursor/pstack/skills" ps
 remove_duplicate_cursor_pstack_skills
 
 install_engineering_skills() {
-  local repo checkout name
-  for repo in addyosmani/agent-skills mattpocock/skills; do
+  local entry repo subdir checkout name
+  # repo:subdir where the SKILL.md folders live (UI collections after the first two).
+  for entry in addyosmani/agent-skills:skills mattpocock/skills:skills \
+    emilkowalski/skills:skills jakubkrehel/skills:skills Jakubantalik/transitions.dev:skills \
+    nextlevelbuilder/ui-ux-pro-max-skill:.claude/skills; do
+    repo="${entry%%:*}"
+    subdir="${entry#*:}"
     name="${repo//\//-}"
     checkout="$HOME/.local/share/$name"
     if [ ! -d "$checkout/.git" ]; then
@@ -230,7 +235,7 @@ install_engineering_skills() {
     elif ! git -C "$checkout" pull --ff-only --quiet; then
       echo "[!] Could not update $repo; keeping its current skills"
     fi
-    install_shared_global_skills "$checkout/skills" "$repo"
+    install_shared_global_skills "$checkout/$subdir" "$repo"
   done
 }
 
