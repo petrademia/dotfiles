@@ -31,6 +31,9 @@ defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 defaults write com.apple.finder CreateDesktop -bool false
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 
+# Show hidden files (dotfiles); the Finder restart at the end of this script applies it
+defaults write com.apple.finder AppleShowAllFiles -bool true
+
 # New Finder windows open to Home
 defaults write com.apple.finder NewWindowTarget -string "PfHm"
 defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}/"

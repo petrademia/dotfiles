@@ -28,4 +28,5 @@ done
 for kept in Library/Caches .cache/x .local/share node_modules/pkg .hidden; do
   [ -e "$home/$kept/.DS_Store" ] || fail "$kept/.DS_Store should have been skipped"
 done
+grep -q '^defaults write com.apple.finder AppleShowAllFiles -bool true$' "$repo/bootstrap/macos.sh" || fail 'hidden files setting missing'
 echo 'Finder reset checks passed.'
