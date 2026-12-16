@@ -20,6 +20,9 @@ defaults write com.apple.dock autohide -bool true
 defaults write com.apple.dock tilesize -int 48
 defaults write com.apple.dock magnification -bool true
 defaults write com.apple.dock largesize -int 128
+# No recent-apps section; keep Spaces in a fixed order
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock mru-spaces -bool false
 
 # ==========================================
 # Finder & Files
@@ -43,6 +46,13 @@ defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
 
 # Less nagging when renaming extensions
 defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
+
+# Folders first when sorting by name
+defaults write com.apple.finder _FXSortFoldersFirst -bool true
+
+# No .DS_Store on network shares and USB drives
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 
 # Per-folder views live in .DS_Store and override FXPreferredViewStyle.
 # Clear them under $HOME only (never system-wide) so list view actually sticks.
@@ -93,6 +103,10 @@ defaults write -g InitialKeyRepeat -int 10
 # Disable smart quotes and dashes
 defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
 defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+# No auto-capitalization, double-space periods or auto-correct (they rewrite commands and identifiers)
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
 
 # ==========================================
 # Trackpad (Updated for Modern macOS)
