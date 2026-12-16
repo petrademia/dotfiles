@@ -373,8 +373,7 @@ directories: [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-sk
 [transitions.dev](https://github.com/Jakubantalik/transitions.dev) and
 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Full checkouts keep their shared
 reference files reachable. Reruns refresh clean checkouts, preserve locally modified ones, and leave existing
-same-named skill folders untouched. The UI collections are installed on macOS and WSL only; Windows installs
-the first two, using directory junctions. The transitions.dev `transitions-agent` skill is not installed: it
+same-named skill folders untouched. Windows uses directory junctions for all of them. The transitions.dev `transitions-agent` skill is not installed: it
 calls a hosted service and needs a license key. Run `/setup-matt-pocock-skills` once per project to configure
 Matt's workflows. None of these are also installed as plugins, to avoid duplicate skill entries.
 
