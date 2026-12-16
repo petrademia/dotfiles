@@ -1151,6 +1151,8 @@ function Set-WindowsExplorerLayout {
     Set-ItemProperty -Path $adv -Name NavPaneExpandToCurrentFolder -Type DWord -Value 1 -ErrorAction SilentlyContinue
     # Compact view: denser rows (View > Compact view).
     Set-ItemProperty -Path $adv -Name UseCompactMode -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    # View > Show > Item check boxes off: no selection checkbox column or per-row boxes.
+    Set-ItemProperty -Path $adv -Name AutoCheckSelect -Type DWord -Value 0 -ErrorAction SilentlyContinue
     # Quick Access: no automatic frequent folders or recent files (pins are kept).
     $explorer = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
     Set-ItemProperty -Path $explorer -Name ShowFrequent -Type DWord -Value 0 -ErrorAction SilentlyContinue
