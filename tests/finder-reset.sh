@@ -29,4 +29,11 @@ for kept in Library/Caches .cache/x .local/share node_modules/pkg .hidden; do
   [ -e "$home/$kept/.DS_Store" ] || fail "$kept/.DS_Store should have been skipped"
 done
 grep -q '^defaults write com.apple.finder AppleShowAllFiles -bool true$' "$repo/bootstrap/macos.sh" || fail 'hidden files setting missing'
+for setting in \
+  'com.apple.dock show-recents' 'com.apple.dock mru-spaces' 'com.apple.finder _FXSortFoldersFirst' \
+  'com.apple.desktopservices DSDontWriteNetworkStores' 'com.apple.desktopservices DSDontWriteUSBStores' \
+  'NSGlobalDomain NSAutomaticCapitalizationEnabled' 'NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled' \
+  'NSGlobalDomain NSAutomaticSpellingCorrectionEnabled'; do
+  grep -q "^defaults write $setting -bool " "$repo/bootstrap/macos.sh" || fail "$setting is not set"
+done
 echo 'Finder reset checks passed.'
