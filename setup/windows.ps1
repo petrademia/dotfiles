@@ -1173,14 +1173,19 @@ function Set-WindowsExplorerLayout {
     if (!(Test-Path $classicMenu)) { New-Item -Path $classicMenu -Force | Out-Null }
     Set-ItemProperty -Path $classicMenu -Name "(default)" -Value "" -ErrorAction SilentlyContinue
     # Navigation pane roots (System.IsPinnedToNameSpaceTree): pin Libraries, hide Gallery and Home.
+    # SortOrderIndex places a root in the tree. Windows' defaults are OneDrive 66, This PC 80, Libraries 84,
+    # Network 88, so Libraries 67 sits right below OneDrive and above This PC.
     $navRoots = @(
-        @{ Name = "Libraries"; Clsid = "{031E4825-7B94-4dc3-B131-E946B44C8DD5}"; Pinned = 1 },
+        @{ Name = "Libraries"; Clsid = "{031E4825-7B94-4dc3-B131-E946B44C8DD5}"; Pinned = 1; SortOrder = 67 },
         @{ Name = "Gallery"; Clsid = "{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}"; Pinned = 0 },
         @{ Name = "Home"; Clsid = "{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"; Pinned = 0 }
     )
     foreach ($root in $navRoots) {
         if (-not (Set-HkcuRegValue "Software\Classes\CLSID\$($root.Clsid)" "System.IsPinnedToNameSpaceTree" $root.Pinned)) {
             Write-Host "[!] Navigation pane '$($root.Name)' setting failed." -ForegroundColor DarkYellow
+        }
+        if ($root.SortOrder -and -not (Set-HkcuRegValue "Software\Classes\CLSID\$($root.Clsid)" "SortOrderIndex" $root.SortOrder)) {
+            Write-Host "[!] Navigation pane '$($root.Name)' order failed." -ForegroundColor DarkYellow
         }
     }
 }
