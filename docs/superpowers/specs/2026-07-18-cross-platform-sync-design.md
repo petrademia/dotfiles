@@ -1,15 +1,16 @@
 # Cross-Platform Setup Synchronization Design
 
-Status: implemented in `setup/macos.sh`, `setup/windows.ps1`, `setup/wsl.sh`, and `install.sh`. This file is the original design (2026-07-18), not a live checklist.
+Status: implemented in `setup/macos.sh`, `setup/windows.ps1`, `setup/wsl.sh`, and `install.sh`. This file is the original design (2026-07-18), not a live checklist; `README.md` describes what setup does today. Last reviewed 2026-12-16 against the scripts: the package lists have grown well past the examples below, and the constraints and platform split still hold.
 
 Still true as constraints: WSL stays CLI-only and reuses Windows GUI; package lists are not numerically identical; no generated cross-platform manifest.
 
 Known remaining gaps:
 
-- Windows `atlassian-cli` needs Visual Studio Build Tools (`link.exe`).
+- Windows `atlassian-cli` needs a linker. The admin phase installs Visual Studio Build Tools, and the README describes the Scoop `gcc` fallback; neither has been re-run end to end for this review.
 - DisplayLink / Deskflow Winget 1603 needs elevation or a reboot.
 - Broken WSL COM (`REGDB_E_CLASSNOTREG`): download official `wsl.msi`, UAC, then `wsl --install -d Ubuntu`. Reboot if it still fails.
 - Podman WSL interoperability is not auto-configured.
+- The DisplayLink 1603 and `REGDB_E_CLASSNOTREG` notes above were not re-verified on a machine in this review.
 
 ## Goal
 

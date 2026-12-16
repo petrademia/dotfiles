@@ -2,11 +2,9 @@
 
 ## Installation
 
-The macOS setup prints an install/update/current/failure summary. Its target
-total is the sum of those four outcome counts.
-Homebrew checks run in a batch, with current packages reported in two summary
-lines. Installs, upgrades, and failures still print individually. If a batch
-check fails or jq is unavailable, setup checks packages individually.
+The macOS setup prints an install/update/current/failure summary; the target total is the sum of those four
+counts. Homebrew checks run in a batch (current packages reported in two lines); if a batch check fails or jq is
+missing, setup checks packages one by one.
 
 **What the summary means**
 
@@ -19,16 +17,12 @@ check fails or jq is unavailable, setup checks packages individually.
 The macOS, WSL and Windows summaries name each failure, so you do not have to scroll back for the
 warning.
 
-The macOS target total includes Homebrew formulas and casks, selected Mac App
-Store apps, Node LTS, Rust stable, npm globals, uv tools, Claude Code CLI,
-Hermes Agent, and Oh My Pi. It excludes transitive dependencies, plugins and
-skills, browser runtimes, dotfile links, and other unversioned setup actions.
-App Store checks need an interactive terminal. Hermes is updated by
-`scripts/hermes-update.sh` (macOS and WSL): it checks first, skips the update when the
-install has local changes or commits, and runs `hermes update --yes`, which accepts
-config migrations without prompting. It follows the `stable` channel; set
-`HERMES_CHANNEL=main` to follow the branch tip. It does not force a pre-update backup because a
-full backup zips the whole Hermes home (several GB); enable `updates.pre_update_backup` in Hermes's
+The macOS target total includes Homebrew formulas and casks, selected Mac App Store apps, Node LTS, Rust stable,
+npm globals, uv tools, Claude Code CLI, Hermes Agent, and Oh My Pi. It excludes transitive dependencies, plugins and
+skills, browser runtimes, dotfile links, and other unversioned setup actions. App Store checks need an interactive
+terminal. `scripts/hermes-update.sh` (macOS and WSL) updates Hermes: it skips the update when the install has local
+changes, follows the `stable` channel (`HERMES_CHANNEL=main` for the branch tip), and runs `hermes update --yes`.
+It does not force Hermes's pre-update backup, which zips several GB; enable `updates.pre_update_backup` in Hermes's
 config if you want one.
 
 Windows and WSL keep their platform-specific package-manager update behavior;
@@ -70,10 +64,6 @@ Apply macOS defaults and login items with:
 curl -fsSL https://raw.githubusercontent.com/petrademia/dotfiles/main/bootstrap/macos.sh | zsh
 ```
 
-Rerunning macOS setup updates outdated Homebrew packages and casks, selected
-Mac App Store apps, Node LTS, npm globals, Rust stable, uv tools, and the
-Claude Code, Hermes Agent, and Oh My Pi CLIs. Transitive dependencies are not
-counted as separate targets.
 
 The Claude and Codex plugin updates and the Hermes update check run at most once every 12
 hours, because each one is a network round trip that is almost always a no-op (about 16 seconds
@@ -167,18 +157,11 @@ integrations:
   `~/Screenshots`, enable faster key repeat and tap-to-click, disable Sticky
   Keys (Shift five times), and disable Windows three-finger swipe/tap so
   ThreeFingerDrag can own the gesture.
-- **File Explorer layout:** pin Libraries in the navigation pane (right below
-  OneDrive), hide Gallery and Home, show all folders and expand to the
-  current folder, use compact view without item check boxes, and turn off
-  automatic frequent folders and recent files in Quick Access. `~/dotfiles`
-  and `~/code` are pinned to Quick Access when they exist (other pinned
-  folders are untouched). It also turns off OneDrive/Microsoft
-  365 sync notifications and account-based insights, shows empty drives and the
-  full path in the title bar, runs each Explorer window in its own process, and
-  restores the classic right-click menu (no "Show more options"; delete HKCU
-  `Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}` to revert).
-  Pin folders yourself with right-click > Pin to Quick access. Restart Explorer
-  to see the changes.
+- **File Explorer layout:** Libraries pinned below OneDrive, Gallery and Home hidden, all folders shown and
+  expanded to the current one, compact view, Quick Access without frequent folders or recent files (`~/dotfiles`
+  and `~/code` pinned when they exist), OneDrive sync notifications off, empty drives and the full path shown,
+  one process per window, and the classic right-click menu (delete HKCU
+  `Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}` to revert). Restart Explorer to see the changes.
 - **Windows Terminal:** adds a **Git Bash** profile that runs Scoop's Git
   `bash.exe`. Windows Terminal only auto-detects Git for Windows in Program
   Files. Skipped when Scoop `git` or Terminal's `settings.json` is missing
@@ -200,14 +183,10 @@ integrations:
   File Explorer, Copilot, Mail, Teams, and Xbox.
 - **Security:** enable Windows Security SmartScreen and PUA protection, and
   disable Smart App Control.
-- **Startup:** use a default-deny policy. Enabled at login: 1Password,
-  ThreeFingerDrag, Windows Security, NetSpeedTray, and window-switcher.
-  - Start on demand: Surfshark, Google Drive, OneDrive, Everything, and FDM.
-  - Disabled at startup: DisplayLink's tray UI, browser helpers (Opera / GX /
-    Air, Brave update), Steam, EA / Riot launchers and tray apps, UniGetUI,
-    Discord, Slack, WhatsApp, Warp, OpenVPN Connect, Ollama, Spotify, Virtual
-    Pet, ASUS Smart Display, Radeon overlay, Mobile devices/Phone Link,
-    Copilot, Teams, ChatGPT, Xbox, To Do, and similar launchers or helpers.
+- **Startup:** default-deny. Enabled at login: 1Password, ThreeFingerDrag, Windows Security, NetSpeedTray, and
+  window-switcher. Start on demand: Surfshark, Google Drive, OneDrive, Everything, and FDM. Everything else is
+  disabled at startup, including DisplayLink's tray UI, browser helpers, game launchers, UniGetUI, chat apps,
+  Warp, OpenVPN Connect, Ollama, Spotify, OEM helpers, Copilot, Teams, and ChatGPT.
 - **Drivers and WSL:** keep the DisplayLink driver installed for dock support
   and leave the Riot Vanguard service enabled.
 
@@ -255,21 +234,10 @@ bash ~/dotfiles/setup.sh
 curl -fsSL https://raw.githubusercontent.com/petrademia/dotfiles/main/setup.sh | bash
 ```
 
-On repeat runs, repo-managed items are skipped when already installed. The
-package managers used across the platform scripts include:
-
-- Homebrew
-- Scoop
-- Winget
-- npm
-- apt
-- Rustup
-- SDKMAN!
-- uv
-
-Version-aware checks also update direct-download tools such as WSL Zellij,
-Helix, kubectl, kind, k3d, Windows Warp, and EjectLens. Other vendor
-installers remain guarded when they do not expose a safe version check.
+On repeat runs, repo-managed items are skipped when already installed. Setup uses Homebrew, Scoop, Winget, npm,
+apt, Rustup, SDKMAN!, and uv. Version-aware checks also update direct-download tools such as WSL Zellij, Helix,
+kubectl, kind, k3d, Windows Warp, and EjectLens. Other vendor installers remain guarded when they do not expose a
+safe version check.
 
 ## Updating
 
@@ -339,14 +307,12 @@ Setup includes:
   `rclone config`; the config holds OAuth tokens and is not tracked in this repo
 - `pnpm` (installed globally through npm)
 - `structurizr` (C4 architecture-model CLI; installed on macOS, Windows, and WSL)
+- Kotlin (`kotlin`, `ktlint`, `detekt`, `kotlin-language-server`), `fvm` (Flutter version manager), `tectonic` and
+  `typst` (typesetting), and `herdr` (terminal multiplexer for agents), on all three platforms
 
-Authenticate GitHub with 1Password (after `op vault list` works):
-
-```powershell
-irm https://raw.githubusercontent.com/petrademia/dotfiles/main/bootstrap/post-setup.ps1 | iex
-```
-
-Uses the `GitHub CLI Token` item (`password`, `credential`, or `token` field). Git push uses SSH (`SSH Key` in 1Password agent), not `gh`.
+GitHub authentication through 1Password (after `op vault list` works) is `bootstrap/post-setup.ps1`, shown in the
+Windows section. It uses the `GitHub CLI Token` item (`password`, `credential`, or `token` field). Git push uses
+SSH (`SSH Key` in 1Password agent), not `gh`.
 
 ### Atlassian
 
@@ -384,10 +350,6 @@ Setup also installs Caveman, ponytail, [Floorplan](https://github.com/haydenschm
 The Impeccable design skills are available globally for Claude, Codex, Cursor,
 Gemini, OpenCode, and Pi.
 Re-running setup updates both the Impeccable CLI and its installed skills.
-The UI skill collections [Emil Kowalski](https://github.com/emilkowalski/skills), [jakubkrehel](https://github.com/jakubkrehel/skills),
-[transitions.dev](https://github.com/Jakubantalik/transitions.dev) and [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
-are cloned under `~/.local/share` and linked into the shared skill folders by `install.sh`, like the engineering skills.
-The transitions.dev `transitions-agent` skill is not installed: it calls a hosted service and needs a license key.
 It also updates Caveman, Ponytail and Floorplan through Claude Code's plugin updater and
 refreshes only their Codex marketplace sources.
 
@@ -395,35 +357,26 @@ Setup installs the repository's Make Verifiable skill for Codex, Claude Code,
 Cursor, and Gemini/Antigravity. Its Claude upload ZIP is refreshed with the
 other skill archives; uploading it to Claude.ai remains manual.
 
-Setup installs the Cursor pstack plugin and exposes every skill under its
-`skills/` directory in the global skill directories for Cursor, Codex,
-ChatGPT desktop, Claude Code, Gemini, and Antigravity. The source checkout is
-kept in `~/.local/share/pstack-cursor`. Cursor gets the plugin in
-`~/.cursor/plugins/local/pstack`; setup links or copies the individual skill
-folders into each client's user-level skill directory. Existing same-named
-skills are preserved. Duplicate Cursor entries are omitted when the shared copy
-is identical. ChatGPT desktop discovers skills from the shared user skill
-directory. This setup is local and does not publish skills to ChatGPT web or
-Claude.ai. Setup also refreshes individual Claude upload ZIPs in
-`~/.local/share/dotfiles/claude-skill-uploads`; upload each desired ZIP through
-Claude's Customize > Skills menu. ZIPs are not uploaded automatically. Pstack's
-agent definitions, model routing, and Cursor-specific tool
-integrations remain Cursor-specific, so some skill instructions may need
-adaptation in other clients.
-Setup refreshes its pstack Cursor plugin and Windows skill copies on later runs.
-Windows tracks copies it installed; pre-existing unmanaged skill directories
-remain untouched.
+Setup installs the Cursor pstack plugin (checkout in `~/.local/share/pstack-cursor`, plugin in
+`~/.cursor/plugins/local/pstack`) and exposes every skill under its `skills/` directory in the global skill
+directories for Cursor, Codex, ChatGPT desktop, Claude Code, Gemini, and Antigravity. Existing same-named skills
+are preserved, and duplicate Cursor entries are omitted when the shared copy is identical. Windows tracks the
+copies it installed and leaves unmanaged skill directories untouched. Nothing is published to ChatGPT web or
+Claude.ai: setup refreshes individual Claude upload ZIPs in `~/.local/share/dotfiles/claude-skill-uploads`, and
+you upload each one through Claude's Customize > Skills menu. Pstack's agent definitions, model routing, and
+Cursor-specific tool integrations stay Cursor-specific, so some skill instructions may need adaptation elsewhere.
 
-Setup also installs [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-skills)
-and [Matt Pocock's skills](https://github.com/mattpocock/skills) in the same global
-skill directories. Full checkouts in `~/.local/share/addyosmani-agent-skills` and
-`~/.local/share/mattpocock-skills` retain their shared reference files. Setup
-refreshes clean checkouts on reruns, preserves locally modified checkouts, and
-leaves existing same-named skill folders untouched. Windows uses directory
-junctions for these collections, so clean-checkout updates are available without
-copying skill files. Run `/setup-matt-pocock-skills` once per project to configure
-Matt's workflows. These collections are not also installed as plugins, avoiding
-duplicate skill entries.
+Setup also clones skill collections under `~/.local/share` and links each skill into the same global skill
+directories: [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-skills),
+[Matt Pocock's skills](https://github.com/mattpocock/skills), and the UI collections
+[Emil Kowalski](https://github.com/emilkowalski/skills), [jakubkrehel](https://github.com/jakubkrehel/skills),
+[transitions.dev](https://github.com/Jakubantalik/transitions.dev) and
+[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Full checkouts keep their shared
+reference files reachable. Reruns refresh clean checkouts, preserve locally modified ones, and leave existing
+same-named skill folders untouched. The UI collections are installed on macOS and WSL only; Windows installs
+the first two, using directory junctions. The transitions.dev `transitions-agent` skill is not installed: it
+calls a hosted service and needs a license key. Run `/setup-matt-pocock-skills` once per project to configure
+Matt's workflows. None of these are also installed as plugins, to avoid duplicate skill entries.
 
 Restart the relevant app if the skill does not appear. In Cursor, run
 **Developer: Reload Window**.
@@ -604,14 +557,15 @@ Podman or Docker must be running first.
 ```
 setup.sh setup/   installers (macos.sh, windows.ps1, wsl.sh)
 install.sh        symlinks (macOS/WSL; Windows copies via windows.ps1)
-bootstrap/        java-*, macos.sh, post-setup.ps1
-ai/ git/ cursor/ shell/ bin/ (docker shims) config/ (nvim, zellij, zsh, containers) scripts/
-```
+bootstrap/        java-*, macos.sh (defaults and login items), post-setup.ps1
+ai/ git/ cursor/ shell/ global/ config/ scripts/ tests/
+bin/              docker and timeout shims
+docs/             design notes
 
-Neovim uses its built-in LSP client (`config/nvim/lua/lsp.lua`, no plugins) with `gopls`, `clangd` and
-`jdtls`; macOS setup installs the Go and Java servers, and a server is only enabled when its binary is on
-`PATH`. `jdtls` pulls in Homebrew's `openjdk` and honours `JAVA_HOME`, so it follows the JDK `java.zsh` selects.
-Helix finds the same servers by name.
+Neovim uses its built-in LSP client (`config/nvim/lua/lsp.lua`, no plugins) with `gopls`, `clangd`, `jdtls` and
+`kotlin-language-server`; macOS setup installs the Go, Java and Kotlin servers, and a server is only enabled when its
+binary is on `PATH`. `jdtls` pulls in Homebrew's `openjdk` and honours `JAVA_HOME`, so it follows the JDK `java.zsh`
+selects. Helix finds the same servers by name.
 
 ### Separate Claude work account (macOS)
 
