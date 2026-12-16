@@ -167,10 +167,11 @@ integrations:
   `~/Screenshots`, enable faster key repeat and tap-to-click, disable Sticky
   Keys (Shift five times), and disable Windows three-finger swipe/tap so
   ThreeFingerDrag can own the gesture.
-- **File Explorer layout:** pin Libraries in the navigation pane, hide Gallery
-  and Home, show all folders and expand to the current folder, use compact
-  view, and turn off automatic frequent folders and recent files in Quick
-  Access (pinned folders are untouched). It also turns off OneDrive/Microsoft
+- **File Explorer layout:** pin Libraries in the navigation pane (right below
+  OneDrive), hide Gallery and Home, show all folders and expand to the current
+  folder, use compact view without item check boxes, and turn off automatic
+  frequent folders and recent files in Quick Access (pinned folders are
+  untouched). It also turns off OneDrive/Microsoft
   365 sync notifications and account-based insights, shows empty drives and the
   full path in the title bar, runs each Explorer window in its own process, and
   restores the classic right-click menu (no "Show more options"; delete HKCU
