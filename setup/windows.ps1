@@ -1143,6 +1143,23 @@ public class DotfilesWallpaper {
     if (Test-Path $cached) { Remove-Item $cached -Force -ErrorAction SilentlyContinue }
 }
 
+# Pins folders to Quick access (the Home node). Missing folders and folders that are already pinned are skipped.
+function Set-QuickAccessPins {
+    param([string[]]$Paths)
+    try {
+        $shell = New-Object -ComObject Shell.Application
+        $pinned = @($shell.Namespace('shell:::{679f85cb-0220-4080-b29b-5540cc05aab6}').Items() | ForEach-Object { $_.Path })
+        foreach ($path in $Paths) {
+            if (-not (Test-Path -LiteralPath $path -PathType Container)) { continue }
+            $full = (Resolve-Path -LiteralPath $path).Path
+            if ($pinned -contains $full) { continue }
+            $shell.Namespace((Split-Path $full -Parent)).ParseName((Split-Path $full -Leaf)).InvokeVerb('pintohome')
+        }
+    } catch {
+        Write-Host "[!] Quick access pins failed: $_" -ForegroundColor DarkYellow
+    }
+}
+
 # File Explorer layout: navigation pane, Quick Access privacy, density. Idempotent.
 function Set-WindowsExplorerLayout {
     $adv = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
@@ -1174,13 +1191,13 @@ function Set-WindowsExplorerLayout {
     $classicMenu = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"
     if (!(Test-Path $classicMenu)) { New-Item -Path $classicMenu -Force | Out-Null }
     Set-ItemProperty -Path $classicMenu -Name "(default)" -Value "" -ErrorAction SilentlyContinue
-    # Navigation pane roots (System.IsPinnedToNameSpaceTree): pin Libraries, hide Gallery and Home.
+    # Navigation pane roots (System.IsPinnedToNameSpaceTree): pin Libraries, show Home (Quick access pins), hide Gallery.
     # SortOrderIndex places a root in the tree. Windows' defaults are OneDrive 66, This PC 80, Libraries 84,
     # Network 88, so Libraries 67 sits right below OneDrive and above This PC.
     $navRoots = @(
         @{ Name = "Libraries"; Clsid = "{031E4825-7B94-4dc3-B131-E946B44C8DD5}"; Pinned = 1; SortOrder = 67 },
         @{ Name = "Gallery"; Clsid = "{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}"; Pinned = 0 },
-        @{ Name = "Home"; Clsid = "{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"; Pinned = 0 }
+        @{ Name = "Home"; Clsid = "{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"; Pinned = 1 }
     )
     foreach ($root in $navRoots) {
         if (-not (Set-HkcuRegValue "Software\Classes\CLSID\$($root.Clsid)" "System.IsPinnedToNameSpaceTree" $root.Pinned)) {
@@ -1190,6 +1207,8 @@ function Set-WindowsExplorerLayout {
             Write-Host "[!] Navigation pane '$($root.Name)' order failed." -ForegroundColor DarkYellow
         }
     }
+    # Working folders in Quick access, under Home.
+    Set-QuickAccessPins @((Join-Path $HOME "dotfiles"), (Join-Path $HOME "code"))
 }
 
 # Windows Terminal does not detect Scoop's Git, so add a Git Bash profile for it. Idempotent.
