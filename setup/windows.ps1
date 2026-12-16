@@ -91,7 +91,7 @@ $script:WingetApps = @(
     "Gyan.FFmpeg", "Microsoft.Teams", "RevoUninstaller.RevoUninstallerPro",
     "Streetwriters.Notesnook",
     "StandardNotes.StandardNotes", "Automattic.Simplenote",
-    "Joplin.Joplin", "Obsidian.Obsidian",
+    "Joplin.Joplin", "Obsidian.Obsidian", "s1dashu.QuietMd",
     "FilesCommunity.Files",
     "SumatraPDF.SumatraPDF", "T3Tools.T3Code",
     "Bazwise.FolderSizeExplorer",
