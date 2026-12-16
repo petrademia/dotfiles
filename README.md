@@ -439,6 +439,9 @@ package-manager builds.
   (portable `arke.exe`, compare its `.sha256`) and [rustyfiles](https://github.com/gelenmedya/rustyfiles)
   (stable release, not the beta). Both started in November 2026, so keep Explorer and Everything, run them
   without admin rights, and do not make either the default handler yet.
+- [Cap](https://cap.so) screen recorder (open-source Loom alternative): setup skips it. The Winget package
+  `CapSoftware.Cap` is two minor versions behind GitHub (0.5.7 vs 0.7.1 in December 2026) and its installer
+  comes from a CDN, so download the current build from cap.so instead.
 - DisplayLink is included in setup on macOS and Windows; reboot after
   installation.
 - If DisplayLink returns Winget error 1603 on Windows, reboot and re-run that
