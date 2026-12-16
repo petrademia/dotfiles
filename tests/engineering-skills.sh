@@ -35,7 +35,7 @@ git() {
     name=${name%.git}
     name=${name//\//-}
     if [ "${fail_clone:-}" = "$name" ]; then return 1; fi
-    command git clone --quiet --depth 1 "file://$test_root/$name" "$5"
+    command git clone --quiet --depth 1 "file://$test_root/$name" "$5" 2>/dev/null
   else
     command git "$@"
   fi
@@ -62,4 +62,8 @@ fail_clone=addyosmani-agent-skills
 install_engineering_skills >/dev/null
 test -L "$test_home/.agents/skills/review"
 test "$(readlink "$test_home/.agents/skills/review")" = "$test_home/.local/share/mattpocock-skills/skills/review"
+# The Windows setup must install the same collections, from the same subdirectories, as install.sh.
+entries() { grep -ohE '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:(\.claude/)?skills' "$1" | sort; }
+cmp <(entries "$repo/install.sh") <(entries "$repo/setup/windows.ps1") \
+  || { echo 'FAIL: install.sh and setup/windows.ps1 skill collections differ' >&2; exit 1; }
 printf 'Engineering skills install, update, reference, preservation, and failure checks passed.\n'
