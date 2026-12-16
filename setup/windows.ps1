@@ -1163,8 +1163,10 @@ function Set-QuickAccessPins {
 # File Explorer layout: navigation pane, Quick Access privacy, density. Idempotent.
 function Set-WindowsExplorerLayout {
     $adv = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
-    # Navigation pane: show all folders and follow the current folder.
-    Set-ItemProperty -Path $adv -Name NavPaneShowAllFolders -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    # Navigation pane: curated layout (Show all folders off) so the roots below take effect. Show all folders
+    # replaces the pane with the raw Desktop tree, which ignores the pin flags and shows Home and Gallery.
+    # Also follow the current folder.
+    Set-ItemProperty -Path $adv -Name NavPaneShowAllFolders -Type DWord -Value 0 -ErrorAction SilentlyContinue
     Set-ItemProperty -Path $adv -Name NavPaneExpandToCurrentFolder -Type DWord -Value 1 -ErrorAction SilentlyContinue
     # Compact view: denser rows (View > Compact view).
     Set-ItemProperty -Path $adv -Name UseCompactMode -Type DWord -Value 1 -ErrorAction SilentlyContinue

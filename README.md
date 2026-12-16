@@ -157,8 +157,8 @@ integrations:
   `~/Screenshots`, enable faster key repeat and tap-to-click, disable Sticky
   Keys (Shift five times), and disable Windows three-finger swipe/tap so
   ThreeFingerDrag can own the gesture.
-- **File Explorer layout:** Libraries pinned below OneDrive, Gallery and Home hidden, all folders shown and
-  expanded to the current one, compact view, Quick Access without frequent folders or recent files (`~/dotfiles`
+- **File Explorer layout:** Libraries pinned below OneDrive, Gallery and Home hidden (Show all folders stays off, since it would override both),
+  expanded to the current folder, compact view without item check boxes, Quick Access without frequent folders or recent files (`~/dotfiles`
   and `~/code` pinned when they exist), OneDrive sync notifications off, empty drives and the full path shown,
   one process per window, and the classic right-click menu (delete HKCU
   `Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}` to revert). Restart Explorer to see the changes.
