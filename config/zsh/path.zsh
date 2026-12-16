@@ -10,4 +10,6 @@ export PATH="/opt/homebrew/opt/libpq/bin:$PATH"   # psql, pg_dump (keg-only)
 # JAVA_HOME / java-use come from java.zsh (written by bootstrap/java-macos.sh)
 
 export PATH="$HOME/.local/bin:$PATH"
+# <bits/stdc++.h> shim for Apple clang (config/cpp/include/bits, linked by install.sh). It defers to GCC's real header.
+export CPLUS_INCLUDE_PATH="$HOME/.local/include${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
 [ -d "$HOME/fvm/bin" ] && export PATH="$HOME/fvm/bin:$PATH"   # fvm (WSL/Linux installer)

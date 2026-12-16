@@ -47,6 +47,8 @@ if [ "$(uname -s)" = "Darwin" ]; then
     echo "[!] Could not set up Claude profile launchers"
   fi
   link "$DOTFILES/config/containers/containers.conf" "$HOME/.config/containers/containers.conf"
+  # Apple clang has no <bits/stdc++.h>; this shim is found through CPLUS_INCLUDE_PATH (config/zsh/path.zsh).
+  link "$DOTFILES/config/cpp/include/bits" "$HOME/.local/include/bits"
 fi
 
 link "$DOTFILES/config/nvim" "$HOME/.config/nvim"
