@@ -310,6 +310,7 @@ FORMULAS=(
   kotlin-language-server
   ktlint
   detekt
+  lldb
   llvm
   maven
   ninja
