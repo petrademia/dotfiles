@@ -2298,7 +2298,7 @@ Install-CursorPstackPlugin
 # Junctions keep each skill attached to its full checkout, including shared references.
 # Each entry is repo:subdirectory holding the SKILL.md folders (UI UX Pro Max keeps them under .claude/skills).
 foreach ($entry in @("addyosmani/agent-skills:skills", "mattpocock/skills:skills", "emilkowalski/skills:skills",
-        "jakubkrehel/skills:skills", "Jakubantalik/transitions.dev:skills", "nextlevelbuilder/ui-ux-pro-max-skill:.claude/skills")) {
+        "jakubkrehel/skills:skills", "Jakubantalik/transitions.dev:skills", "nextlevelbuilder/ui-ux-pro-max-skill:.claude/skills", "t3dotgg/tstack:skills")) {
     $repo, $subdir = $entry -split ":", 2
     $name = $repo.Replace("/", "-")
     $checkout = Join-Path $HOME ".local\share\$name"

@@ -371,7 +371,8 @@ directories: [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-sk
 [Matt Pocock's skills](https://github.com/mattpocock/skills), and the UI collections
 [Emil Kowalski](https://github.com/emilkowalski/skills), [jakubkrehel](https://github.com/jakubkrehel/skills),
 [transitions.dev](https://github.com/Jakubantalik/transitions.dev) and
-[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Full checkouts keep their shared
+[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), plus Theo's PR-workflow skills
+[tstack](https://github.com/t3dotgg/tstack) (`full-send`, `council`, `babysit-pr` and others). Full checkouts keep their shared
 reference files reachable. Reruns refresh clean checkouts, preserve locally modified ones, and leave existing
 same-named skill folders untouched. Windows uses directory junctions for all of them. The transitions.dev `transitions-agent` skill is not installed: it
 calls a hosted service and needs a license key. Run `/setup-matt-pocock-skills` once per project to configure
