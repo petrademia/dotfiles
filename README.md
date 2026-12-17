@@ -350,6 +350,8 @@ Setup also installs Caveman, ponytail, [Floorplan](https://github.com/haydenschm
 The Impeccable design skills are available globally for Claude, Codex, Cursor,
 Gemini, OpenCode, and Pi.
 Re-running setup updates both the Impeccable CLI and its installed skills.
+The Figma desktop app is installed on macOS, and setup registers Figma's remote MCP server (`https://mcp.figma.com/mcp`) in Claude Code's
+user config for both profiles. Sign in once: run `/mcp` in Claude Code, select figma and choose Authenticate.
 It also updates Caveman, Ponytail and Floorplan through Claude Code's plugin updater and
 refreshes only their Codex marketplace sources.
 

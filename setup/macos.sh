@@ -415,6 +415,7 @@ CASKS=(
   neovide-app
   trae
   visual-studio-code
+  figma
   zed
 
   # AI apps and CLIs
@@ -1011,6 +1012,22 @@ if command -v claude >/dev/null 2>&1 && [ -d "$HOME/.claude-work" ]; then
   install_work_claude_plugin caveman https://github.com/JuliusBrussee/caveman
   install_work_claude_plugin ponytail https://github.com/DietrichGebert/ponytail
   install_work_claude_plugin floorplan haydenschmitty/floorplan
+fi
+
+# Figma's remote MCP server (OAuth). Setup only registers it; sign in once with /mcp in Claude Code.
+# Empty argument = the personal profile; the script unsets CLAUDE_CONFIG_DIR at the top.
+add_figma_mcp() { # [config dir]
+  (
+    if [ -n "${1:-}" ]; then export CLAUDE_CONFIG_DIR="$1"; fi
+    claude mcp get figma >/dev/null 2>&1 && exit 0
+    claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp >/dev/null \
+      || echo "[!] Could not add the Figma MCP server (${1:-personal profile})"
+  )
+}
+if command -v claude >/dev/null 2>&1; then
+  echo "==> Adding the Figma MCP server to Claude Code"
+  add_figma_mcp
+  if [ -d "$HOME/.claude-work" ]; then add_figma_mcp "$HOME/.claude-work"; fi
 fi
 
 echo "==> Packaging skills for Claude account upload"
