@@ -439,6 +439,11 @@ package-manager builds.
   (portable `arke.exe`, compare its `.sha256`) and [rustyfiles](https://github.com/gelenmedya/rustyfiles)
   (stable release, not the beta). Both started in November 2026, so keep Explorer and Everything, run them
   without admin rights, and do not make either the default handler yet.
+- [Ardia](https://ardia.dev/downloads/) browser (Chromium with a sidebar, GPL-3.0): setup skips it. On
+  Windows (x64 and Arm64) it is not in Winget and the builds on GitHub are nightlies
+  (`Ardia-<version>-nightly.N-windows-x64-setup.exe`, about 171 MB, each with a `.sha256`), so take the
+  installer from the downloads page and compare the hash. The project started in June 2026. Keep your other
+  browsers and do not make it the default yet.
 - [Cap](https://cap.so) screen recorder (open-source Loom alternative): setup skips it. The Winget package
   `CapSoftware.Cap` is two minor versions behind GitHub (0.5.7 vs 0.7.1 in December 2026) and its installer
   comes from a CDN, so download the current build from cap.so instead.
