@@ -445,6 +445,11 @@ package-manager builds.
   (`Ardia-<version>-nightly.N-windows-x64-setup.exe`, about 171 MB, each with a `.sha256`), so take the
   installer from the downloads page and compare the hash. The project started in June 2026. Keep your other
   browsers and do not make it the default yet.
+- [Crest](https://crestbrowser.com/) browser (MPL-2.0): installed by setup on macOS (`crest-browser`) only. The
+  Windows build is an alpha that is not in Winget. It comes from the
+  [development releases](https://github.com/crest-browser/Crest/releases?q=prerelease%3Atrue+%22for+Windows%22)
+  (`Installer-Crest-<version>-development-<date>-windows-x64.exe`, about 150 MB, with a `.sha256`), so compare
+  the hash. Keep your other browsers and do not make it the default yet.
 - [Cap](https://cap.so) screen recorder (open-source Loom alternative): setup skips it. The Winget package
   `CapSoftware.Cap` is two minor versions behind GitHub (0.5.7 vs 0.7.1 in December 2026) and its installer
   comes from a CDN, so download the current build from cap.so instead.
