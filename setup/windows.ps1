@@ -1165,6 +1165,41 @@ function Set-QuickAccessPins {
     }
 }
 
+# Adds a Downloads library next to Documents, Music, Pictures and Videos (Windows has none by default). It points at
+# the Downloads known folder, so a moved Downloads folder is followed. Skipped when the library file already exists.
+function Set-DownloadsLibrary {
+    try {
+        $dir = Join-Path $env:APPDATA "Microsoft\Windows\Libraries"
+        $file = Join-Path $dir "Downloads.library-ms"
+        if (Test-Path -LiteralPath $file) { return }
+        if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+        $xml = @"
+<?xml version="1.0" encoding="UTF-8"?>
+<libraryDescription xmlns="http://schemas.microsoft.com/windows/2009/library">
+  <ownerSID>$sid</ownerSID>
+  <version>1</version>
+  <isLibraryPinned>true</isLibraryPinned>
+  <iconReference>imageres.dll,-184</iconReference>
+  <templateInfo>
+    <folderType>{885a186e-a440-4ada-812b-db871b942259}</folderType>
+  </templateInfo>
+  <searchConnectorDescriptionList>
+    <searchConnectorDescription>
+      <isDefaultSaveLocation>true</isDefaultSaveLocation>
+      <simpleLocation>
+        <url>knownfolder:{374DE290-123F-4565-9164-39C4925E467B}</url>
+      </simpleLocation>
+    </searchConnectorDescription>
+  </searchConnectorDescriptionList>
+</libraryDescription>
+"@
+        [System.IO.File]::WriteAllText($file, $xml, (New-Object System.Text.UTF8Encoding($false)))
+    } catch {
+        Write-Host "[!] Downloads library failed: $_" -ForegroundColor DarkYellow
+    }
+}
+
 # File Explorer layout: navigation pane, Quick Access privacy, density. Idempotent.
 function Set-WindowsExplorerLayout {
     $adv = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
@@ -1219,6 +1254,7 @@ function Set-WindowsExplorerLayout {
     }
     # Working folders in Quick access (shown as a pinned group in the navigation pane).
     Set-QuickAccessPins @((Join-Path $HOME "dotfiles"), (Join-Path $HOME "code"))
+    Set-DownloadsLibrary
 }
 
 # Windows Terminal does not detect Scoop's Git, so add a Git Bash profile for it. Idempotent.

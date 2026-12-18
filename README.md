@@ -157,7 +157,8 @@ integrations:
   `~/Screenshots`, enable faster key repeat and tap-to-click, disable Sticky
   Keys (Shift five times), and disable Windows three-finger swipe/tap so
   ThreeFingerDrag can own the gesture.
-- **File Explorer layout:** Libraries pinned at the top above OneDrive, Gallery and Home hidden (Show all folders stays off, since it would override both),
+- **File Explorer layout:** Libraries pinned at the top above OneDrive (with a Downloads library added next to
+  Documents, Music, Pictures and Videos), Gallery and Home hidden (Show all folders stays off, since it would override both),
   expanded to the current folder, compact view without item check boxes, Quick Access without frequent folders or recent files (`~/dotfiles`
   and `~/code` pinned when they exist), OneDrive sync notifications off, empty drives and the full path shown,
   one process per window, and the classic right-click menu (delete HKCU
@@ -450,6 +451,11 @@ package-manager builds.
   [development releases](https://github.com/crest-browser/Crest/releases?q=prerelease%3Atrue+%22for+Windows%22)
   (`Installer-Crest-<version>-development-<date>-windows-x64.exe`, about 150 MB, with a `.sha256`), so compare
   the hash. Keep your other browsers and do not make it the default yet.
+- [Compass](https://compassbrowser.org/) browser (Arc-style sidebar on Chromium, BSD-3-Clause): installed by setup on
+  macOS (`compass-browser/tap/compass`) only. On Windows it is not in Winget or Scoop (`Zype.Compass` and the
+  MongoDB Compass packages are different apps). The GitHub releases are nightlies (`CompassSetup-<version>.exe`,
+  about 136 MB, plus an Arm64 build), so take the installer from the site's Windows download. The project started
+  in November 2026. Keep your other browsers and do not make it the default yet.
 - [Cap](https://cap.so) screen recorder (open-source Loom alternative): setup skips it. The Winget package
   `CapSoftware.Cap` is two minor versions behind GitHub (0.5.7 vs 0.7.1 in December 2026) and its installer
   comes from a CDN, so download the current build from cap.so instead.
