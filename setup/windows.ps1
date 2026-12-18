@@ -44,6 +44,11 @@ $script:WingetDenylist = @(
 $script:WingetInstallOnly = @(
     "SlackTechnologies.Slack"
 )
+# Installers that restart Windows on their own (the EA app installer did so on 2026-11-22 and 2026-12-18).
+# They stay in $WingetApps but run as the very last step, after the user phase, so a restart cannot cut the run short.
+$script:WingetRestartLast = @(
+    "ElectronicArts.EADesktop"
+)
 $script:WingetDeferFile = Join-Path $env:TEMP "dotfiles-winget-user-phase.txt"
 $script:NvidiaAppDeferFile = Join-Path $env:TEMP "dotfiles-nvidia-app-after-reboot.txt"
 $script:GeForceExperienceRemovedThisRun = $false
@@ -1500,7 +1505,11 @@ function Add-DotfilesWingetDefer {
 }
 
 function Get-DotfilesWingetAdminApps {
-    $script:WingetApps | Where-Object { $_ -notin $script:WingetDenylist }
+    $script:WingetApps | Where-Object { $_ -notin $script:WingetDenylist -and $_ -notin $script:WingetRestartLast }
+}
+
+function Get-DotfilesWingetRestartLastApps {
+    $script:WingetApps | Where-Object { $_ -in $script:WingetRestartLast -and $_ -notin $script:WingetDenylist }
 }
 
 function Get-DotfilesWingetUserApps {
@@ -3246,6 +3255,13 @@ if (Test-DotfilesRunAdminPhase) {
         Write-Host ""
         Write-Host "Next: reboot if WSL reported a pending feature change, then start WSL Linux setup." -ForegroundColor Yellow
         Write-Host "  $(Get-WslLinuxSetupCommand)" -ForegroundColor Cyan
+    }
+    # Last of all: installers that may restart Windows by themselves (see $WingetRestartLast).
+    $restartLast = @(Get-DotfilesWingetRestartLastApps)
+    if ($restartLast.Count -gt 0) {
+        Write-Host ""
+        Write-Host "[+] Installing apps whose installer may restart Windows, last: $($restartLast -join ', ')" -ForegroundColor Cyan
+        Install-WingetApps -Apps $restartLast -AdminOnly
     }
     return
 }

@@ -146,6 +146,19 @@ Install-WingetApps -Apps @('Test.SelfUpdating') *> $null
 Check "an installed install-only app is skipped without any install or upgrade" (($script:gres -join ',') -eq 'Skipped Test.SelfUpdating' -and -not $script:wingetCalled)
 Remove-Item function:winget
 
+# ---- 2a5. apps whose installer restarts Windows run last, not with the other admin apps
+foreach ($name in 'Get-DotfilesWingetAdminApps', 'Get-DotfilesWingetRestartLastApps') {
+    $fn = $ast.Find({ param($x) $x -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -eq $name }, $true)
+    Invoke-Expression $fn.Extent.Text
+}
+"restart-last apps"
+$script:WingetApps = @('A.First', 'Test.Restarts', 'B.Last')
+$script:WingetDenylist = @()
+$script:WingetRestartLast = @('Test.Restarts')
+Check "the restarting app is left out of the normal admin list" ((@(Get-DotfilesWingetAdminApps) -join ',') -eq 'A.First,B.Last')
+Check "the restarting app is the only one in the last-step list" ((@(Get-DotfilesWingetRestartLastApps) -join ',') -eq 'Test.Restarts')
+Check "EA app is on the restart-last list in the real script" ($scriptText -match '(?s)\$script:WingetRestartLast = @\((.*?)\)' -and $Matches[1] -match 'ElectronicArts\.EADesktop')
+
 # ---- 2b. Stop-ProcessesUsingFile (stops only the program named by the locked file)
 if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
     $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Stop-ProcessesUsingFile' }, $true)
