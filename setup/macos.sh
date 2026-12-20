@@ -454,11 +454,13 @@ CASKS=(
   librewolf
   microsoft-edge
   mullvad-browser
+  naver-whale
   nook
   opera
   orion
   phibrowser/tap/phi
   search-browser
+  thebrowsercompany-dia
   ungoogled-chromium
   vivaldi
   vivaldi@snapshot

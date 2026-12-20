@@ -454,6 +454,14 @@ package-manager builds.
 - [Ecosia](https://support.ecosia.org/article/572-setting-up-the-ecosia-desktop-browser) browser (Chromium):
   installed by setup on Windows (`Ecosia.EcosiaBrowser`, Winget) only; there is no known Homebrew cask. Passwords
   sync with an Ecosia account, bookmarks do not. Keep your other browsers and do not make it the default yet.
+- [Naver Whale](https://whale.naver.com/) browser (Chromium, sync through a Naver account): installed by setup on
+  Windows (`NAVER.Whale`, Winget) and macOS (`naver-whale`). Keep your other browsers and do not make it the
+  default yet.
+- [Dia](https://www.diabrowser.com/) browser (The Browser Company, Chromium): installed by setup on macOS
+  (`thebrowsercompany-dia`) only. It is not in Winget or Scoop; the Winget `gnome.Dia` and Scoop `dia` packages
+  are the unrelated Dia diagram editor. On Windows take `DiaInstaller.exe` (about 2 MB, signed by The Browser
+  Company of New York) from the [Windows page](https://www.diabrowser.com/windows). Dia for Windows syncs with
+  the Mac version. Keep your other browsers and do not make it the default yet.
 - [Crest](https://crestbrowser.com/) browser (MPL-2.0): installed by setup on macOS (`crest-browser`) only. The
   Windows build is an alpha that is not in Winget. It comes from the
   [development releases](https://github.com/crest-browser/Crest/releases?q=prerelease%3Atrue+%22for+Windows%22)
