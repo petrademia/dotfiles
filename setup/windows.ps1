@@ -1983,7 +1983,7 @@ foreach ($app in $core) { Smart-Scoop $app }
 
 # --- 3. Main App Block (CLI & Portable) ---
 $apps = @(
-    "1password-cli", "localsend", "wiztree", "dust", "fzf", "jq",
+    "1password-cli", "localsend", "wiztree", "bulk-crap-uninstaller", "dust", "fzf", "jq",
     "fnm", "fvm", "gcc", "jetbrains-toolbox", "JetBrainsMono-NF", "llvm",
     "ninja", "podman", "podman-desktop", "sudo", "uv", "gdb", "cheat-engine",
     "syncthing", "rclone", "herdr", "orca", "handy", "tty7",
