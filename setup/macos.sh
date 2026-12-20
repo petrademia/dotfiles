@@ -434,7 +434,9 @@ CASKS=(
   stablyai/orca/orca
   t3-code
   handy
+  macwhisper
   spokenly
+  superwhisper
   voiceink
   wispr-flow
 
