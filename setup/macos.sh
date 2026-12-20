@@ -439,6 +439,7 @@ CASKS=(
   wispr-flow
 
   # Browsers
+  aloha-browser
   ardia
   brave-browser
   compass-browser/tap/compass
