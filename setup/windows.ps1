@@ -89,7 +89,7 @@ $script:WingetApps = @(
     "Alacritty.Alacritty", "wez.wezterm", "Eugeny.Tabby", "Vercel.Hyper",
     "Zen-Team.Zen-Browser", "Mozilla.Firefox.DeveloperEdition", "Mozilla.Firefox.ESR",
     "Vivaldi.Vivaldi", "Brave.Brave", "Opera.Opera", "Opera.OperaGX", "Opera.OperaAir", "Ablaze.Floorp",
-    "LibreWolf.LibreWolf", "Waterfox.Waterfox", "MullvadVPN.MullvadBrowser",
+    "Ecosia.EcosiaBrowser", "LibreWolf.LibreWolf", "Waterfox.Waterfox", "MullvadVPN.MullvadBrowser",
     "eloston.ungoogled-chromium",
     "Deskflow.Deskflow", "SlackTechnologies.Slack", "Discord.Discord",
     "UpNote.UpNote",
@@ -1983,7 +1983,7 @@ foreach ($app in $core) { Smart-Scoop $app }
 
 # --- 3. Main App Block (CLI & Portable) ---
 $apps = @(
-    "1password-cli", "localsend", "wiztree", "dust", "fzf", "jq",
+    "1password-cli", "localsend", "wiztree", "bulk-crap-uninstaller", "dust", "fzf", "jq",
     "fnm", "fvm", "gcc", "jetbrains-toolbox", "JetBrainsMono-NF", "llvm",
     "ninja", "podman", "podman-desktop", "sudo", "uv", "gdb", "cheat-engine",
     "syncthing", "rclone", "herdr", "orca", "handy", "tty7",

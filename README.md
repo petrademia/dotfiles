@@ -446,6 +446,14 @@ package-manager builds.
   (`Ardia-<version>-nightly.N-windows-x64-setup.exe`, about 171 MB, each with a `.sha256`), so take the
   installer from the downloads page and compare the hash. The project started in June 2026. Keep your other
   browsers and do not make it the default yet.
+- [Aloha](https://alohabrowser.com/pc) browser (private browser with built-in VPN and ad blocker): installed by
+  setup on macOS (`aloha-browser`) only. It is not in Winget or Scoop, so on Windows take
+  `aloha_setup64.exe` (about 165 MB, Authenticode-signed by Aloha Mobile Ltd) from the site's PC page and run it;
+  there is no documented silent switch. Sync uses an Aloha Profile account, and Windows sync reports are mixed.
+  Keep your other browsers and do not make it the default yet.
+- [Ecosia](https://support.ecosia.org/article/572-setting-up-the-ecosia-desktop-browser) browser (Chromium):
+  installed by setup on Windows (`Ecosia.EcosiaBrowser`, Winget) only; there is no known Homebrew cask. Passwords
+  sync with an Ecosia account, bookmarks do not. Keep your other browsers and do not make it the default yet.
 - [Crest](https://crestbrowser.com/) browser (MPL-2.0): installed by setup on macOS (`crest-browser`) only. The
   Windows build is an alpha that is not in Winget. It comes from the
   [development releases](https://github.com/crest-browser/Crest/releases?q=prerelease%3Atrue+%22for+Windows%22)
