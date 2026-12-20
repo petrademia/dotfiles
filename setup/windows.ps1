@@ -89,7 +89,7 @@ $script:WingetApps = @(
     "Alacritty.Alacritty", "wez.wezterm", "Eugeny.Tabby", "Vercel.Hyper",
     "Zen-Team.Zen-Browser", "Mozilla.Firefox.DeveloperEdition", "Mozilla.Firefox.ESR",
     "Vivaldi.Vivaldi", "Brave.Brave", "Opera.Opera", "Opera.OperaGX", "Opera.OperaAir", "Ablaze.Floorp",
-    "Ecosia.EcosiaBrowser", "LibreWolf.LibreWolf", "Waterfox.Waterfox", "MullvadVPN.MullvadBrowser",
+    "Ecosia.EcosiaBrowser", "NAVER.Whale", "LibreWolf.LibreWolf", "Waterfox.Waterfox", "MullvadVPN.MullvadBrowser",
     "eloston.ungoogled-chromium",
     "Deskflow.Deskflow", "SlackTechnologies.Slack", "Discord.Discord",
     "UpNote.UpNote",
