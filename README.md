@@ -437,8 +437,6 @@ package-manager builds.
 - Velja: installed by setup from the App Store (needs an interactive terminal signed in to the App Store).
 - JetBrains: install through Toolbox.
 - [Wavlink drivers](https://www.wavlink.com/en_us/Drivers.html): install manually.
-- [StableBit Scanner](https://stablebit.com/Scanner/Download) (Windows disk surface scans, commercial): not in
-  Winget or Scoop, so setup skips it. Take the installer from the official page.
 - Windows file managers to try, not in Winget or Scoop so setup skips them: [Arke](https://github.com/Koimsurai/Arke)
   (portable `arke.exe`, compare its `.sha256`) and [rustyfiles](https://github.com/gelenmedya/rustyfiles)
   (stable release, not the beta). Both started in November 2026, so keep Explorer and Everything, run them
