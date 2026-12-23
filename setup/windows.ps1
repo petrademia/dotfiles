@@ -94,7 +94,7 @@ $script:WingetApps = @(
     "Deskflow.Deskflow", "SlackTechnologies.Slack", "Discord.Discord",
     "UpNote.UpNote",
     "Gyan.FFmpeg", "Microsoft.Teams", "RevoUninstaller.RevoUninstallerPro",
-    "CrystalDewWorld.CrystalDiskInfo", "CrystalDewWorld.CrystalDiskMark",
+    "CrystalDewWorld.CrystalDiskInfo", "CrystalDewWorld.CrystalDiskMark", "JanosMathe.HardDiskSentinel.Standard",
     "Streetwriters.Notesnook",
     "StandardNotes.StandardNotes", "Automattic.Simplenote",
     "Joplin.Joplin", "Obsidian.Obsidian", "s1dashu.QuietMd",
