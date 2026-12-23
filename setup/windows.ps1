@@ -95,7 +95,7 @@ $script:WingetApps = @(
     "UpNote.UpNote",
     "Gyan.FFmpeg", "Microsoft.Teams", "RevoUninstaller.RevoUninstallerPro",
     "CrystalDewWorld.CrystalDiskInfo", "CrystalDewWorld.CrystalDiskMark",
-    "smartmontools.smartmontools",
+    "smartmontools.smartmontools", "WinMerge.WinMerge",
     "Streetwriters.Notesnook",
     "StandardNotes.StandardNotes", "Automattic.Simplenote",
     "Joplin.Joplin", "Obsidian.Obsidian", "s1dashu.QuietMd",
