@@ -278,6 +278,7 @@ FORMULAS=(
   exiftool
   fastfetch
   fd
+  ffmpeg
   fzf
   gh
   git
@@ -490,6 +491,7 @@ CASKS=(
   discord
   iina
   insta360-studio
+  obs
   slack
   spotify
   stremio

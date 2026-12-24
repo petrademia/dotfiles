@@ -93,7 +93,7 @@ $script:WingetApps = @(
     "eloston.ungoogled-chromium",
     "Deskflow.Deskflow", "SlackTechnologies.Slack", "Discord.Discord",
     "UpNote.UpNote",
-    "Gyan.FFmpeg", "Microsoft.Teams", "RevoUninstaller.RevoUninstallerPro",
+    "Gyan.FFmpeg", "OBSProject.OBSStudio", "Microsoft.Teams", "RevoUninstaller.RevoUninstallerPro",
     "CrystalDewWorld.CrystalDiskInfo", "CrystalDewWorld.CrystalDiskMark",
     "smartmontools.smartmontools", "WinMerge.WinMerge",
     "Streetwriters.Notesnook",
@@ -2782,6 +2782,16 @@ if (Get-Command uv -ErrorAction SilentlyContinue) {
             Write-Host "[+] Updated graphifyy: $graphifyBefore -> $graphifyAfter" -ForegroundColor Cyan
             Add-SetupResult Updated "graphifyy"
         }
+    }
+}
+# Speech-to-text CLI (Whisper). Update-UvTools keeps it current.
+if (Get-Command uv -ErrorAction SilentlyContinue) {
+    if (uv tool list 2>$null | Select-String '^whisper-ctranslate2 ') {
+        Add-SetupResult Skipped "whisper-ctranslate2"
+    } else {
+        uv tool install whisper-ctranslate2 --python 3.12
+        if ($LASTEXITCODE -eq 0) { Add-SetupResult Installed "whisper-ctranslate2" }
+        else { Add-SetupResult Failed "whisper-ctranslate2" }
     }
 }
 Update-UvTools
