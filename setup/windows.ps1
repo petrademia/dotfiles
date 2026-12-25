@@ -104,7 +104,7 @@ $script:WingetApps = @(
     "Bazwise.FolderSizeExplorer",
     "VideoLAN.VLC", "Stremio.Stremio",
     "qBittorrent.qBittorrent", "Transmission.Transmission",
-    "erez-c137.NetSpeedTray"
+    "erez-c137.NetSpeedTray", "zhongyang219.TrafficMonitor.Lite"
 )
 
 $script:SetupResults = [ordered]@{
@@ -1788,7 +1788,7 @@ function Set-WindowsStartupApps {
     $folder = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"
 
     # Default deny: optional tools, sync clients, launchers, and helpers start on demand.
-    # NetSpeedTray and WindowSwitcher stay on; they add their own Run entries.
+    # NetSpeedTray, TrafficMonitor and WindowSwitcher stay on; they add their own Run entries.
     foreach ($name in @(
         "Surfshark",
         "GoogleDriveFS",
@@ -1818,7 +1818,7 @@ function Set-WindowsStartupApps {
         "Free Download Manager"
     )) { Set-StartupApproved $run $name $false }
 
-    foreach ($name in @("NetSpeedTray", "WindowSwitcher")) {
+    foreach ($name in @("NetSpeedTray", "TrafficMonitor", "WindowSwitcher")) {
         Set-StartupApproved $run $name $true
     }
 

@@ -184,8 +184,8 @@ integrations:
   File Explorer, Copilot, Mail, Teams, and Xbox.
 - **Security:** enable Windows Security SmartScreen and PUA protection, and
   disable Smart App Control.
-- **Startup:** default-deny. Enabled at login: 1Password, ThreeFingerDrag, Windows Security, NetSpeedTray, and
-  window-switcher. Start on demand: Surfshark, Google Drive, OneDrive, Everything, and FDM. Everything else is
+- **Startup:** default-deny. Enabled at login: 1Password, ThreeFingerDrag, Windows Security, NetSpeedTray,
+  TrafficMonitor, and window-switcher. Start on demand: Surfshark, Google Drive, OneDrive, Everything, and FDM. Everything else is
   disabled at startup, including DisplayLink's tray UI, browser helpers, game launchers, UniGetUI, chat apps,
   Warp, OpenVPN Connect, Ollama, Spotify, OEM helpers, Copilot, Teams, and ChatGPT.
 - **Drivers and WSL:** keep the DisplayLink driver installed for dock support
@@ -472,6 +472,10 @@ package-manager builds.
   MongoDB Compass packages are different apps). The GitHub releases are nightlies (`CompassSetup-<version>.exe`,
   about 136 MB, plus an Arm64 build), so take the installer from the site's Windows download. The project started
   in November 2026. Keep your other browsers and do not make it the default yet.
+- [Dia](https://www.diabrowser.com/) browser (AI browser from The Browser Company): setup skips it. Winget and
+  Scoop have no package for it (`gnome.Dia` and Scoop's `dia` are the GNOME diagram editor). Windows reports say
+  v1.0 shipped in October 2026, so download `DiaInstaller.exe` from the official Windows page on diabrowser.com
+  only, never a download portal. Keep your other browsers and do not make it the default yet.
 - [Cap](https://cap.so) screen recorder (open-source Loom alternative): setup skips it. The Winget package
   `CapSoftware.Cap` is two minor versions behind GitHub (0.5.7 vs 0.7.1 in December 2026) and its installer
   comes from a CDN, so download the current build from cap.so instead.
@@ -504,7 +508,7 @@ restart it with `sudo netbird service restart`, and reconnect with `netbird up` 
 - **Terminals:** WezTerm, Alacritty, Tabby, Hyper, and Windows Terminal (Winget).
   Kovid Goyal's **Kitty** has no native Windows build; use **kitty** in WSL
   (`apt`) or another terminal on the Windows host.
-- NetSpeedTray provides taskbar network speed.
+- NetSpeedTray and TrafficMonitor (Lite) both provide taskbar network speed; keep one or both.
 - [ThreeFingerDragOnWindows](https://github.com/ClementGre/ThreeFingerDragOnWindows)
   (`9MSX91WQCM2V`) provides macOS-style three-finger drag. Windows three-finger
   Task View swipes are disabled so it can work.
