@@ -433,6 +433,7 @@ CASKS=(
   opencode-desktop
   osaurus
   stablyai/orca/orca
+  pi-roam
   t3-code
   handy
   macwhisper
