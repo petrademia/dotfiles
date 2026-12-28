@@ -426,8 +426,10 @@ CASKS=(
   codex
   codex-app
   copilot-cli
+  cursor-cli
   github-copilot-app
   lm-studio
+  muse-code
   ollama-app
   opencoworkai/tap/open-codesign
   opencode-desktop
