@@ -222,7 +222,8 @@ install_engineering_skills() {
   # repo:subdir where the SKILL.md folders live (UI collections after the first two).
   for entry in addyosmani/agent-skills:skills mattpocock/skills:skills \
     emilkowalski/skills:skills jakubkrehel/skills:skills Jakubantalik/transitions.dev:skills \
-    nextlevelbuilder/ui-ux-pro-max-skill:.claude/skills t3dotgg/tstack:skills; do
+    nextlevelbuilder/ui-ux-pro-max-skill:.claude/skills t3dotgg/tstack:skills \
+    starc007/ui-components:skills/beui Jakubantalik/Libraries.dev:skills; do
     repo="${entry%%:*}"
     subdir="${entry#*:}"
     name="${repo//\//-}"
