@@ -428,6 +428,7 @@ CASKS=(
   copilot-cli
   cursor-cli
   github-copilot-app
+  grok-build
   lm-studio
   muse-code
   ollama-app
